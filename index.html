@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DU B Unit 45th Model Test</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #040611;
+      --surface-glass: rgba(15, 21, 42, 0.72);
+      --surface-elevated: rgba(24, 33, 64, 0.85);
+      --border-glow: rgba(99, 102, 241, 0.28);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --cyan: #06b6d4;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.16);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: 
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.16) 0%, transparent 50%);
+      animation: auroraPulse 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraPulse {
+      0% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      100% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--primary), var(--purple), var(--pink), var(--cyan));
+      background-size: 300% 100%;
+      animation: gradientFlow 6s linear infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .welcome-card {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 36px;
+      text-align: center;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(6, 182, 212, 0.18));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #a5b4fc;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.25);
+    }
+
+    .hero-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #ffffff 10%, #c7d2fe 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .exam-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .spec-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 10px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .spec-box:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .spec-box i {
+      font-size: 20px;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--cyan), var(--primary-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .spec-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .spec-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .input-group {
+      position: relative;
+      max-width: 480px;
+      margin: 0 auto 22px auto;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cyan);
+      font-size: 18px;
+    }
+
+    .modern-input {
+      width: 100%;
+      padding: 18px 20px 18px 54px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-subtle);
+      background: rgba(4, 6, 17, 0.65);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .modern-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.15);
+      background: rgba(4, 6, 17, 0.9);
+    }
+
+    .btn-primary-gradient {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 28px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 50%, var(--cyan) 100%);
+      background-size: 200% auto;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px -6px rgba(99, 102, 241, 0.5);
+      transition: all 0.35s ease;
+    }
+
+    .btn-primary-gradient:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 38px -6px rgba(6, 182, 212, 0.55);
+    }
+
+    .exam-workspace {
+      display: none;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .exam-main-card {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67e8f9;
+      font-weight: 800;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-badge.warning {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--danger);
+      color: #fda4af;
+      animation: pulseAlert 1s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .subject-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab {
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sub-tab.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--primary-light);
+      color: #fff;
+    }
+
+    .q-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .q-number-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .flag-btn {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .flag-btn.flagged {
+      background: var(--warning);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #ffffff;
+      margin-bottom: 24px;
+      min-height: 62px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-card {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .opt-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .opt-card:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: rgba(129, 140, 248, 0.5);
+      transform: translateX(5px);
+    }
+
+    .opt-card:disabled {
+      cursor: not-allowed;
+    }
+
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .opt-card.correct-ans {
+      background: var(--success-bg) !important;
+      border-color: var(--success) !important;
+      color: #6ee7b7 !important;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
+    }
+
+    .opt-card.correct-ans .opt-letter {
+      background: var(--success) !important;
+      color: #040611 !important;
+    }
+
+    .opt-card.wrong-ans {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger) !important;
+      color: #fda4af !important;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.22);
+    }
+
+    .opt-card.wrong-ans .opt-letter {
+      background: var(--danger) !important;
+      color: #ffffff !important;
+    }
+
+    .opt-card.dimmed-opt {
+      opacity: 0.55;
+    }
+
+    .exam-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-finish {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 24px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-finish:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    .omr-sidebar {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      max-height: 680px;
+    }
+
+    .omr-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .omr-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .omr-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+
+    .omr-grid::-webkit-scrollbar { width: 5px; }
+    .omr-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+
+    .omr-node {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s;
+      position: relative;
+    }
+
+    .omr-node:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .omr-node.current {
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+
+    .omr-node.omr-correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .omr-node.omr-wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--danger);
+      color: #fda4af;
+    }
+
+    .omr-node.flagged::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .result-container {
+      display: none;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 34px;
+      animation: slideUp 0.6s ease;
+    }
+
+    .result-hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 22px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 10;
+    }
+
+    .score-ring-progress {
+      fill: none;
+      stroke: url(#scoreGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 534;
+      stroke-dashoffset: 534;
+      transition: stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .score-center-text {
+      text-align: center;
+      z-index: 1;
+    }
+
+    .score-big {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .metric-lbl {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .review-feed {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-feed::-webkit-scrollbar { width: 6px; }
+    .review-feed::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 10px; }
+
+    .rev-card {
+      background: rgba(4, 6, 17, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .rev-card.correct { border-left: 4px solid var(--success); }
+    .rev-card.wrong { border-left: 4px solid var(--danger); }
+    .rev-card.skipped { border-left: 4px solid var(--warning); }
+
+    .rev-q {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .rev-meta {
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 17, 0.85);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 440px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 860px) {
+      .exam-workspace {
+        grid-template-columns: 1fr;
+      }
+      .omr-sidebar {
+        max-height: 260px;
+      }
+      .omr-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: 28px; }
+      .exam-specs { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .exam-main-card { padding: 20px 18px; }
+      .omr-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div class="aurora-layer"></div>
+
+  <div class="app-shell">
+
+    <div id="user-info-view" class="glass-panel welcome-card">
+      <div class="pill-badge">
+        <i class="fa-solid fa-sparkles"></i> DU B-UNIT ADMISSION PREP
+      </div>
+      <h1 class="hero-title">45th Model Test</h1>
+      <p class="hero-desc">General Knowledge</p>
+
+      <div class="exam-specs">
+        <div class="spec-box">
+          <i class="fa-solid fa-layer-group"></i>
+          <div class="spec-val">300 question</div>
+          <div class="spec-lbl">Total marks 300</div>
+        </div>
+        <div class="spec-box">
+          <i class="fa-solid fa-stopwatch"></i>
+          <div class="spec-val">100 minitue</div>
+          <div class="spec-lbl">Live countdown</div>
+        </div>
+        <div class="spec-box">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <div class="spec-val">-0.25</div>
+          <div class="spec-lbl">Negative Marking</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <i class="fa-solid fa-id-card"></i>
+        <input type="text" id="user-name" class="modern-input" placeholder="Write your full name here..." autocomplete="off">
+      </div>
+
+      <button class="btn-primary-gradient" onclick="startQuiz()">
+       Start the exam <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <div id="quiz-view" class="exam-workspace">
+      
+      <div class="glass-panel exam-main-card">
+        <div>
+          <div class="exam-header">
+            <div class="user-chip">
+              <i class="fa-solid fa-user-graduate" style="color: var(--cyan);"></i>
+              <span id="display-name">Student</span>
+            </div>
+
+            <div class="timer-badge" id="timer-box">
+              <i class="fa-regular fa-clock"></i>
+              <span id="timer-display">100:00</span>
+            </div>
+          </div>
+
+          <div class="subject-tabs">
+            <button class="sub-tab active" id="tab-gk" onclick="jumpToSection(0)">GK (1-300)</button>
+          </div>
+
+          <div class="q-meta-row">
+            <span class="q-number-tag" id="progress-text">Question 1 / 300</span>
+            <button class="flag-btn" id="flag-btn" onclick="toggleFlag()">
+              <i class="fa-solid fa-bookmark"></i> Mark it
+            </button>
+          </div>
+
+          <div class="question-text" id="question-title">লোড হচ্ছে...</div>
+          <div class="options-list" id="options-grid"></div>
+        </div>
+
+        <div class="exam-footer">
+          <div style="display: flex; gap: 8px;">
+            <button class="ctrl-btn" id="prev-btn" onclick="navigateQuestion(-1)">
+              <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="ctrl-btn" id="next-btn" onclick="navigateQuestion(1)">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button class="ctrl-btn btn-finish" onclick="openSubmitModal()">
+              <i class="fa-solid fa-paper-plane"></i> Submit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel omr-sidebar">
+        <div class="omr-title">
+          <span><i class="fa-solid fa-table-cells" style="color: var(--primary-light); margin-right: 6px;"></i> Question Navigator</span>
+          <span id="answered-counter" style="font-size: 12px; color: var(--cyan);">0/300</span>
+        </div>
+
+        <div class="omr-legend">
+          <span><i class="legend-dot" style="background: var(--success);"></i>Right</span>
+          <span><i class="legend-dot" style="background: var(--danger);"></i>Wrong</span>
+          <span><i class="legend-dot" style="background: var(--warning);"></i>Marked</span>
+          <span><i class="legend-dot" style="background: rgba(255,255,255,0.2);"></i>Left</span>
+        </div>
+
+        <div class="omr-grid" id="omr-grid"></div>
+      </div>
+
+    </div>
+
+    <div id="result-view" class="glass-panel result-container">
+      <div class="result-hero">
+        <div class="pill-badge" id="performance-badge">
+          <i class="fa-solid fa-award"></i> Results analysis done
+        </div>
+        <h2 style="font-size: 30px; font-weight: 800;" id="result-student-title">Congratulations pakhi!</h2>
+        <p style="color: var(--text-muted); font-size: 14px;">Results are saved in the data base</p>
+
+        <div class="score-ring-wrap">
+          <svg class="score-ring-svg" width="190" height="190">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06b6d4"/>
+                <stop offset="50%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <circle class="score-ring-bg" cx="95" cy="95" r="85"></circle>
+            <circle class="score-ring-progress" id="score-ring-circle" cx="95" cy="95" r="85"></circle>
+          </svg>
+          <div class="score-center-text">
+            <div class="score-big" id="final-score">0.00</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Total number /300</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--success);" id="correct-count">0</div>
+          <div class="metric-lbl">Right(+1.00)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--danger);" id="wrong-count">0</div>
+          <div class="metric-lbl">Wrong (-0.25)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--warning);" id="skipped-count">0</div>
+          <div class="metric-lbl">Skip (0)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--cyan);" id="accuracy-rate">0%</div>
+          <div class="metric-lbl">Right answer avg</div>
+        </div>
+      </div>
+
+      <div class="review-header">
+        <h3 style="font-size: 18px; font-weight: 700;">(Answer Sheet)</h3>
+        <div class="filter-pills">
+          <button class="filter-btn active" onclick="filterReview('all', this)">All</button>
+          <button class="filter-btn" onclick="filterReview('wrong', this)">Wrong answer</button>
+          <button class="filter-btn" onclick="filterReview('skipped', this)">Skipped</button>
+        </div>
+      </div>
+
+      <div class="review-feed" id="review-list"></div>
+    </div>
+
+  </div>
+
+  <div class="modal-backdrop" id="submit-modal">
+    <div class="modal-box">
+      <i class="fa-solid fa-circle-question" style="font-size: 46px; color: var(--cyan); margin-bottom: 14px;"></i>
+      <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 8px;">Do you want to submit it?</h3>
+      <p id="modal-summary-text" style="color: var(--text-muted); font-size: 15px; line-height: 1.6;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+        <button class="ctrl-btn" onclick="closeSubmitModal()">Back previous</button>
+        <button class="ctrl-btn btn-finish" onclick="finalizeExam()">Final Submission</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.45;
+        this.speedY = (Math.random() - 0.5) * 0.45;
+        this.color = Math.random() > 0.5 ? 'rgba(99, 102, 241, 0.45)' : 'rgba(6, 182, 212, 0.45)';
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) particles.push(new Particle());
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        for (let j = i; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            ctx.strokeStyle = `rgba(129, 140, 248, ${0.12 - dist / 950})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCTgSqtcDRtvfbIECDFEv_2jAEgModArXc",
+      authDomain: "gk-exam-2.firebaseapp.com",
+      projectId: "gk-exam-2",
+      storageBucket: "gk-exam-2.firebasestorage.app",
+      messagingSenderId: "52008698353",
+      appId: "1:52008698353:web:08a24e1451711ab72f0450",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const questionsDatabase = [
+{question:"১. জাতিসংঘের নিরাপত্তা পরিষদের স্থায়ী সদস্য নয় কোন দেশটি?",options:["জাপান","ফ্রান্স","যুক্তরাষ্ট্র","যুক্তরাজ্য"],correct:0},
+{question:"২. আন্তর্জাতিক বিচার আদালত (ICJ)-এর সদর দপ্তর কোথায় অবস্থিত?",options:["ভিয়েনা","দ্য হেগ","নিউইয়র্ক","জেনেভা"],correct:1},
+{question:"৩. সার্ক (SAARC)-এর সদর দপ্তর কোথায় অবস্থিত?",options:["ইসলামাবাদ","ঢাকা","কাঠমান্ডু","নয়াদিল্লি"],correct:2},
+{question:"৪. বিশ্ব স্বাস্থ্য সংস্থা (WHO)-এর প্রধান কার্যালয় কোন শহরে অবস্থিত?",options:["রোম","জেনেভা","প্যারিস","লন্ডন"],correct:1},
+{question:"৫. কোন সংস্থাটি জাতিসংঘের একটি বিশেষায়িত অঙ্গসংস্থা (Specialized Agency) নয়?",options:["WHO","UNICEF","ILO","UNESCO"],correct:1},
+{question:"৬. আন্তর্জাতিক শ্রম সংস্থা (ILO) কোন সালে প্রতিষ্ঠিত হয়?",options:["১৯৪৮ সালে","১৯২০ সালে","১৯১৯ সালে","১৯৪৫ সালে"],correct:2},
+{question:"৭. ওআইসি (OIC)-এর সদর দপ্তর কোথায় অবস্থিত?",options:["কায়রো","রিয়াদ","আবুধাবি","জেদ্দা"],correct:3},
+{question:"৮. বিশ্বব্যাংক গ্রুপের কোন প্রতিষ্ঠানটি স্বল্পোন্নত ও দরিদ্র দেশগুলোকে বিনা সুদে বা অতি স্বল্প সার্ভিস চার্জে দীর্ঘমেয়াদি ঋণ দেয়?",options:["IFC","IDA","MIGA","IBRD"],correct:1},
+{question:"৯. ইউনেস্কো (UNESCO) কোন সালে প্রতিষ্ঠিত হয়?",options:["১৯৫০ সালে","১৯৪৬ সালে","১৯৪৫ সালে","১৯৪৪ সালে"],correct:2},
+{question:"১০. বাংলাদেশ কততম সদস্য হিসেবে জাতিসংঘে যোগ দেয়?",options:["১৪০তম","১৩৬তম","১৩০তম","১৩৫তম"],correct:1},
+{question:"১১. 'ইন্টারপোল' (INTERPOL)-এর মূল কাজের ক্ষেত্র কোনটি?",options:["শরণার্থী পুনর্বাসন","আন্তর্জাতিক পুলিশি সমন্বয় ও অপরাধ দমন","পারমাণবিক শক্তি তদারকি","আন্তর্জাতিক বাণিজ্য নিষ্পত্তি"],correct:1},
+{question:"১২. আসিয়ান (ASEAN) গঠিত হয় কোন সালে এবং এর সদর দপ্তর কোথায়?",options:["১৯৭১ সালে, কুয়ালালামপুর","১৯৬৭ সালে, জাকার্তা","১৯৭৩ সালে, ম্যানিলা","১৯৬৫ সালে, ব্যাংকক"],correct:1},
+{question:"১৩. জাতিসংঘের সাধারণ পরিষদের প্রথম নারী সভাপতি কে ছিলেন?",options:["সিরিমাভো বন্দরনায়েক","মেরি রবিনসন","বিজয়লক্ষ্মী পণ্ডিত","হিলারি ক্লিনটন"],correct:2},
+{question:"১৪. আন্তর্জাতিক আণবিক শক্তি সংস্থা (IAEA)-এর সদর দপ্তর কোথায় অবস্থিত?",options:["ব্রাসেলস","টোকিও","জেনেভা","ভিয়েনা"],correct:3},
+{question:"১৫. বিশ্ব বাণিজ্য সংস্থা (WTO) কোন চুক্তির মাধ্যমে আনুষ্ঠানিকভাবে কার্যক্রম শুরু করে?",options:["কিয়োটো প্রটোকল","মারাকাশ চুক্তি","রোম সংবিধি","ব্রেটন উডস চুক্তি"],correct:1},
+{question:"১৬. জাতিসংঘের মহাসচিব নিয়োগের সুপারিশ করে কোন অঙ্গসংস্থা?",options:["আন্তর্জাতিক বিচার আদালত","নিরাপত্তা পরিষদ","সাধারণ পরিষদ","অর্থনৈতিক ও সামাজিক পরিষদ"],correct:1},
+{question:"১৭. 'এমনেস্টি ইন্টারন্যাশনাল' (Amnesty International) মূলত কী নিয়ে কাজ করে?",options:["বৈশ্বিক মুদ্রা স্থিতিশীলতা","মানবাধিকার সুরক্ষা ও প্রচার","সমুদ্র আইন প্রণয়ন","পরিবেশ সংরক্ষণ"],correct:1},
+{question:"১৮. কোন সংস্থাটি 'ব্রেটন উডস ইনস্টিটিউশনস' (Bretton Woods Institutions) হিসেবে পরিচিত?",options:["ন্যাটো ও ওয়ারশ প্যাক্ট","বিশ্বব্যাংক ও আন্তর্জাতিক মুদ্রা তহবিল (IMF)","সার্ক ও বিমসটেক","জাতিসংঘ ও ইউনেস্কো"],correct:1},
+{question:"১৯. 'ইউএনএইচসিআর' (UNHCR) কোন বিষয়টি নিয়ে কাজ করে?",options:["খাদ্য নিরাপত্তা","শিশু অধিকার","শরণার্থী ও বাস্তুচ্যুত মানুষের সুরক্ষা","বেসামরিক বিমান চলাচল"],correct:2},
+{question:"২০. 'আন্তর্জাতিক অপরাধ আদালত' (ICC) কোন চুক্তির মাধ্যমে প্রতিষ্ঠিত স্থায়ী আদালত?",options:["ভার্সাই চুক্তি","রোম সংবিধি (Rome Statute)","লিসবন চুক্তি","জেনেভা কনভেনশন"],correct:1},
+{question:"২১. নিচের কোন শহর থেকে নোবেল পুরস্কার প্রদান করা হয় না?",options:["জুরিখ","স্টকহোম","কোনোটিই নয়","অসলো"],correct:0},
+{question:"২২. বাংলাদেশের প্রথম নোবেল বিজয়ী কে এবং কোন ক্ষেত্রে পেয়েছিলেন?",options:["অমর্ত্য সেন, অর্থনীতি","ড. মুহাম্মদ ইউনূস, শান্তি","ফজলে হাসান আবেদ, শান্তি","কাজী নজরুল ইসলাম, সাহিত্য"],correct:1},
+{question:"২৩. অস্কার (Academy Awards) মূলত কোন ক্ষেত্রের সাথে সম্পর্কিত?",options:["স্থাপত্য","চলচ্চিত্র","সাহিত্য","সংগীত"],correct:1},
+{question:"২৪. ফিফা (FIFA) বিশ্বকাপ ফুটবল কত বছর পরপর অনুষ্ঠিত হয়?",options:["৫ বছর","৪ বছর","২ বছর","৩ বছর"],correct:1},
+{question:"২৫. অলিম্পিক গেমসের পতাকায় থাকা পাঁচটি সংযুক্ত বলয় কীসের প্রতীক?",options:["পাঁচটি অলিম্পিক নীতি","বিশ্বের পাঁচটি মহাদেশের মিলন","প্রাচীন গ্রিসের পাঁচটি শহর","পাঁচটি মহাসাগর"],correct:1},
+{question:"২৬. বাংলাদেশ জাতীয় ক্রিকেট দল কবে টেস্ট স্ট্যাটাস লাভ করে?",options:["২০০৪ সালে","২০০০ সালে","১৯৯৭ সালে","১৯৯৯ সালে"],correct:1},
+{question:"২৭. একটি সাধারণ ক্রিকেট ম্যাচে এক ওভারে বৈধ বলের সংখ্যা কত?",options:["৮টি","৬টি","৫টি","৭টি"],correct:1},
+{question:"২৮. পুলিৎজার পুরস্কার সাধারণত কোন কাজের স্বীকৃতিস্বরূপ দেওয়া হয়?",options:["পদার্থবিজ্ঞান ও রসায়ন","সাংবাদিকতা, সাহিত্য ও সংগীত","কূটনীতি ও মানবাধিকার","চিকিৎসাবিজ্ঞান ও গণিত"],correct:1},
+{question:"২৯. ব্যালন ডি'অর (Ballon d'Or) পুরস্কারটি কোন খেলার সাথে যুক্ত?",options:["বাস্কেটবল","গলফ","ফুটবল","টেনিস"],correct:2},
+{question:"৩০. বাংলাদেশের প্রথম নারী সাফ (SAFF) চ্যাম্পিয়নশিপ জয় কোন সালে অর্জিত হয়?",options:["২০২৪ সালে","২০২২ সালে","২০১৯ সালে","২০২০ সালে"],correct:1},
+{question:"৩১. উইম্বলডন (Wimbledon) কোন খেলার সাথে সম্পর্কিত?",options:["পোলো","লন টেনিস","ব্যাডমিন্টন","টেবিল টেনিস"],correct:1},
+{question:"৩২. র‍্যামন ম্যাগসাইসাই পুরস্কারকে অনেক সময় কীসের সাথে তুলনা করা হয়?",options:["বুকার পুরস্কার","গ্র্যামি পুরস্কার","এশিয়ার নোবেল","ম্যান বুকার আন্তর্জাতিক পুরস্কার"],correct:2},
+{question:"৩৩. আন্তর্জাতিক ক্রিকেটে ওয়ানডেতে বাংলাদেশের হয়ে প্রথম সেঞ্চুরি করেন কে?",options:["তামিম ইকবাল","মেহরাব হোসেন অপি","হাবিবুল বাশার","মোহাম্মদ আশরাফুল"],correct:1},
+{question:"৩৪. বুকার পুরস্কার (Booker Prize) কোন শাখার সাথে যুক্ত?",options:["আলোকচিত্র","ইংরেজি কথাসাহিত্য (উপন্যাস)","বৈজ্ঞানিক গবেষণা","স্থাপত্যকলা"],correct:1},
+{question:"৩৫. গ্র্যান্ড স্লাম (Grand Slam) শব্দটি সাধারণত কোন খেলার বড় চারটি টুর্নামেন্টকে বোঝায়?",options:["টেবিল টেনিস","টেনিস","গলফ","ব্যাডমিন্টন"],correct:1},
+{question:"৩৬. 'এভারটন ট্রফি' বা 'ডেভিস কাপ' কোন খেলার সাথে সম্পর্কিত?",options:["ভলিবল","টেনিস (ডেভিস কাপ)","হকি","রোয়িং"],correct:1},
+{question:"৩৭. 'স্বাধীনতা পুরস্কার' বাংলাদেশের কোন ধরনের সম্মাননা?",options:["সামরিক বীরত্বের পদক","রাষ্ট্রীয় সর্বোচ্চ বেসামরিক সম্মাননা","ক্রীড়া ও শিক্ষা বৃত্তি","সাহিত্য ও সংগীতবিষয়ক সম্মাননা"],correct:1},
+{question:"৩৮. 'অলিম্পিক মশাল' (Olympic Torch) প্রজ্বলনের ঐতিহ্য কোন স্থানের সাথে যুক্ত?",options:["প্যারিস","গ্রিসের প্রাচীন অলিম্পিয়া","রোম","এথেন্সের অ্যাক্রোপলিস"],correct:1},
+{question:"৩৯. ফুটবলে 'হ্যাটট্রিক' (Hat-trick) বলতে কী বোঝায়?",options:["এক মৌসুমে তিনটি হলুদ কার্ড পাওয়া","একজন খেলোয়াড়ের এক ম্যাচে তিনটি গোল করা","কোনো দলের টানা তিনটি ম্যাচ জয়","পেনাল্টি শুটআউটে তিনটি শট মিস করা"],correct:1},
+{question:"৪০. ইউনেস্কো শান্তি পুরস্কার (UNESCO Peace Prize) কোন ধরনের কাজের স্বীকৃতি দেয়?",options:["মুক্ত বাণিজ্য চুক্তি","শান্তি প্রতিষ্ঠা, সহিষ্ণুতা ও মানবিক সংহতি বৃদ্ধি","সামরিক কৌশল উদ্ভাবন","মহাকাশ অনুসন্ধান"],correct:1},
+{question:"৪১. মুজিবনগর সরকার কবে শপথ গ্রহণ করে?",options:["২৬ মার্চ ১৯৭১","১৭ এপ্রিল ১৯৭১","১৬ ডিসেম্বর ১৯৭১","১০ এপ্রিল ১৯৭১"],correct:1},
+{question:"৪২. মুজিবনগর সরকারের প্রধানমন্ত্রী কে ছিলেন?",options:["খন্দকার মোশতাক আহমদ","তাজউদ্দীন আহমদ","সৈয়দ নজরুল ইসলাম","এ. এইচ. এম. কামারুজ্জামান"],correct:1},
+{question:"৪৪. কোন সেক্টরে কোনো নিয়মিত সেক্টর কমান্ডার ছিল না এবং নৌ-কমান্ডোরা সরাসরি পরিচালিত হতো?",options:["৮ নম্বর সেক্টর","১০ নম্বর সেক্টর","১ নম্বর সেক্টর","১১ নম্বর সেক্টর"],correct:1},
+{question:"৪৫. বাংলাদেশের মুক্তিযুদ্ধে 'বীরশ্রেষ্ঠ' উপাধিপ্রাপ্ত মোট সংখ্যা কত?",options:["৮ জন","৭ জন","৫ জন","৬ জন"],correct:1},
+{question:"৪৬. মুক্তিযুদ্ধ চলাকালীন 'অপারেশন সার্চলাইট' (Operation Searchlight) কবে শুরু হয়?",options:["২৭ মার্চ ১৯৭১","২৫ মার্চ ১৯৭১ দিবাগত রাতে","২৩ মার্চ ১৯৭১","২৬ মার্চ ১৯৭১ ভোরে"],correct:1},
+{question:"৪৭. শহীদ বুদ্ধিজীবী দিবস কবে পালিত হয়?",options:["১৬ ডিসেম্বর","১৪ ডিসেম্বর","১০ ডিসেম্বর","১৫ ডিসেম্বর"],correct:1},
+{question:"৪৮. 'আমার ভাইয়ের রক্তে রাঙানো একুশে ফেব্রুয়ারি' গানটির বর্তমান প্রচলিত সুরকার কে?",options:["সমর দাস","আলতাফ মাহমুদ","আব্দুল গাফফার চৌধুরী","আনোয়ার পারভেজ"],correct:1},
+{question:"৪৯. মিত্রবাহিনী ও বাংলাদেশ বাহিনীর যৌথ কমান্ড কবে গঠিত হয়?",options:["৩ ডিসেম্বর ১৯৭১","২১ নভেম্বর ১৯৭১","৬ ডিসেম্বর ১৯৭১","১৬ অক্টোবর ১৯৭১"],correct:1},
+{question:"৫০. ১৯৭১ সালের ১৬ ডিসেম্বর ঢাকার রেসকোর্স ময়দানে পাকিস্তানি বাহিনীর পক্ষে আত্মসমর্পণের দলিলে কে স্বাক্ষর করেন?",options:["মেজর জেনারেল রাও ফরমান আলী","লেফটেন্যান্ট জেনারেল এ. এ. কে. নিয়াজী","জেনারেল টিক্কা খান","জেনারেল নিয়াজি খান"],correct:1},
+{question:"৫১. বঙ্গবন্ধু শেখ মুজিবুর রহমান পাকিস্তানের কারাগার থেকে মুক্তি পেয়ে কবে স্বদেশে প্রত্যাবর্তন করেন?",options:["৮ জানুয়ারি ১৯৭২","১০ জানুয়ারি ১৯৭২","২৬ মার্চ ১৯৭২","১৬ ডিসেম্বর ১৯৭১"],correct:1},
+{question:"৫২. মুক্তিযুদ্ধ চলাকালে 'মুক্তি বাহিনী' বা 'বাংলাদেশ ফোর্সেস'-এর প্রধান সেনাপতি কে ছিলেন?",options:["এ. কে. খন্দকার","জেনারেল এম. এ. জি. ওসমানী","মেজর খালেদ মোশাররফ","মেজর জিয়াউর রহমান"],correct:1},
+{question:"৫৩. মুক্তিযুদ্ধের সময় কোন সেক্টরের অধীনে 'জেড ফোর্স' (Z Force) গঠিত হয়েছিল?",options:["৪ নম্বর সেক্টর","১ ও ১১ নম্বর সেক্টরের কিছু অংশের সেনাদের সমন্বয়ে গঠিত ব্রিগেড ফোর্স (সঠিক সামরিক তথ্য অনুযায়ী জেড ফোর্স ছিল একটি স্বতন্ত্র ব্রিগেড ফোর্স, যা ১১ ও ১ নম্বর সেক্টর সংলগ্ন এলাকায় অভিযান চালায়)","৮ নম্বর সেক্টর","১ ও ১১ নম্বর সেক্টর"],correct:1},
+{question:"৫৪. 'স্বাধীন বাংলা বেতার কেন্দ্র' প্রথম কোথায় প্রতিষ্ঠিত হয়েছিল?",options:["কলকাতায়","চট্টগ্রামের কালুরঘাটে","আগরতলায়","মুজিবনগরে"],correct:1},
+{question:"৫৫. মুক্তিযুদ্ধকালীন 'কনসার্ট ফর বাংলাদেশ' কোথায় এবং কার উদ্যোগে অনুষ্ঠিত হয়েছিল?",options:["দিল্লিতে, লতা মঙ্গেশকর","নিউইয়র্কে, জর্জ হ্যারিসন ও পণ্ডিত রবি শঙ্কর","লন্ডনে, এল্টন জন","প্যারিসে, বব ডিলান"],correct:1},
+{question:"৫৬. বাংলাদেশের মুক্তিযুদ্ধে 'বীর প্রতীক' উপাধিপ্রাপ্ত মোট সংখ্যা কত?",options:["১৭৫ জন","৪২৬ জন","৬৮ জন","৬৭৬ জন"],correct:1},
+{question:"৫৭. বাংলাদেশের মুক্তিযুদ্ধকে সমর্থন জানিয়ে 'অপারেশন জ্যাকপট' (Operation Jackpot) কীসের সাথে সম্পর্কিত?",options:["বিমানঘাঁটি দখল","নৌ-কমান্ডোদের মাধ্যমে নৌবন্দর ও জলযান ধ্বংস অভিযান","শরণার্থী ত্রাণ বিতরণ","স্থলভাগের সেতু ধ্বংস"],correct:1},
+{question:"৫৮. কোন দেশটি ১৯৭১ সালের ৬ ডিসেম্বর বাংলাদেশকে প্রথম স্বীকৃতি দেয়?",options:["পোল্যান্ড","ভুটান (ভারত ৬ ডিসেম্বর সকালে এবং ভুটানও একই দিনে স্বীকৃতি দেয়; প্রচলিত ভর্তি পরীক্ষার প্রশ্নে ভারত ও ভুটান দুটোই আলোচিত হয়)","যুক্তরাজ্য","সোভিয়েত ইউনিয়ন"],correct:1},
+{question:"৫৯. 'স্বাধীনতার ঘোষণাপত্র' (Proclamation of Independence) কবে জারি করা হয়?",options:["১৭ এপ্রিল ১৯৭১","১০ এপ্রিল ১৯৭১","১৬ ডিসেম্বর ১৯৭১","২৬ মার্চ ১৯৭১"],correct:1},
+{question:"৬০. কম্পিউটার মেমোরির এককগুলোর মধ্যে কোনটি সবচেয়ে বড়?",options:["Megabyte (MB)","Terabyte (TB)","Kilobyte (KB)","Gigabyte (GB)"],correct:1},
+{question:"৬১. 'HTTP'-এর পূর্ণরূপ কী?",options:["High Transfer Text Protocol","HyperText Transfer Protocol","Hyperlink Text Transfer Program","HyperText Transfer Process"],correct:1},
+{question:"৬২. অর্থনীতিতে 'মুদ্রাস্ফীতি' (Inflation) বলতে সাধারণত কী বোঝায়?",options:["ব্যাংক সুদের হার শূন্যে নেমে আসা","দ্রব্যমূল্যের সাধারণ স্তরের ক্রমাগত বৃদ্ধি ও অর্থের ক্রয়ক্ষমতা হ্রাস","বিদেশি মুদ্রার রিজার্ভ বৃদ্ধি","রপ্তানি আয় কমে যাওয়া"],correct:1},
+{question:"৬৩. বাংলাদেশের কেন্দ্রীয় ব্যাংকের নাম কী?",options:["জনতা ব্যাংক","বাংলাদেশ ব্যাংক","সোনালী ব্যাংক","রূপালী ব্যাংক"],correct:1},
+{question:"৬৪. 'RAM' কী ধরনের মেমোরি?",options:["অপটিক্যাল স্টোরেজ","অস্থায়ী বা Volatile মেমোরি","স্থায়ী বা Non-volatile মেমোরি","ম্যাগনেটিক টেপ"],correct:1},
+{question:"৬৫. কোনটি 'ইনপুট ডিভাইস' (Input Device) নয়?",options:["Scanner","Monitor","Keyboard","Mouse"],correct:1},
+{question:"৬৬. 'বাজেট' (Budget) শব্দটি মূলত কোন ফরাসি শব্দ থেকে এসেছে?",options:["Banque","Bougette","Bourse","Bougie"],correct:1},
+{question:"৬৭. 'GDP'-এর পূর্ণরূপ কী?",options:["Global Development Plan","Gross Domestic Product","General Domestic Product","Gross Demand Product"],correct:1},
+{question:"৬৮. কম্পিউটার নেটওয়ার্কে 'DNS'-এর পূর্ণরূপ কী?",options:["Digital Node Service","Domain Name System","Direct Name Server","Data Network System"],correct:1},
+{question:"৬৯. অর্থনীতিতে 'রেপো রেট' (Repo Rate) কীসের সাথে সম্পর্কিত?",options:["শেয়ার বাজারের সূচক","কেন্দ্রীয় ব্যাংক থেকে বাণিজ্যিক ব্যাংকগুলোর স্বল্পমেয়াদি ঋণ নেওয়ার সুদের হার","আমদানি শুল্ক","আয়কর হার"],correct:1},
+{question:"৭০. বাইনারি সংখ্যা পদ্ধতিতে (Binary Number System) ভিত্তি বা Base কত?",options:["৮","২","১৬","২"],correct:1},
+{question:"৭১. 'URL'-এর পূর্ণরূপ কী?",options:["User Resource Location","Uniform Resource Locator","Universal Routing Link","Unified Reference Language"],correct:1},
+{question:"৭২. নিচের কোনটি 'অপারেটিং সিস্টেম' (Operating System) নয়?",options:["Linux","MS Word","Windows","macOS"],correct:1},
+{question:"৭৩. অর্থনীতিতে 'বিনিয়োগ' (Investment) বলতে মূলত কী বোঝায়?",options:["দৈনন্দিন ভোগ্যপণ্য কেনা","ভবিষ্যতে উৎপাদন বা আয় বৃদ্ধির আশায় মূলধনী যন্ত্রপাতি, কারখানা বা সম্পদ সৃষ্টিতে ব্যয় করা","কর পরিশোধ করা","কেবল ব্যাংকে টাকা জমা রাখা"],correct:1},
+{question:"৭৪. 'IPv4' ঠিকানা কত বিটের (Bits) হয়ে থাকে?",options:["১২৮ বিট","৩২ বিট","১৬ বিট","৬৪ বিট"],correct:1},
+{question:"৭৫. কোনো দেশের 'রপ্তানি আয়' (Export Earnings) যদি 'আমদানি ব্যয়' (Import Expenditure)-এর চেয়ে বেশি হয়, তবে বাণিজ্য ভারসাম্যে কী অবস্থা সৃষ্টি হয়?",options:["বাজেট ঘাটতি","বাণিজ্য উদ্বৃত্ত (Trade Surplus)","মুদ্রা সংকোচন","বাণিজ্য ঘাটতি (Trade Deficit)"],correct:1},
+{question:"৭৬. 'Phishing' সাইবার নিরাপত্তায় মূলত কী ধরনের আক্রমণ?",options:["ইন্টারনেট সংযোগ বিচ্ছিন্ন করা","বিশ্বস্ত প্রতিষ্ঠানের ছদ্মবেশে প্রতারণার মাধ্যমে সংবেদনশীল তথ্য (যেমন পাসওয়ার্ড বা পিন) হাতিয়ে নেওয়া","মনিটরের আলো কমিয়ে দেওয়া","হার্ডওয়্যারে ভাইরাস প্রবেশ করানো"],correct:1},
+{question:"৭৭. 'GNP' (Gross National Product) ও 'GDP' (Gross Domestic Product)-এর মধ্যে মূল পার্থক্য কীসের ভিত্তিতে গড়ে ওঠে?",options:["মুদ্রাস্ফীতির হারের ভিত্তিতে","ভৌগোলিক সীমানা বনাম নাগরিকদের অর্জিত নিট বিদেশি আয়ের ভিত্তিতে","কেবল কৃষি খাতের আয়ের ভিত্তিতে","জনসংখ্যার ঘনত্বের ভিত্তিতে"],correct:1},
+{question:"৭৮. ক্লাউড কম্পিউটিং (Cloud Computing)-এর মূল সুবিধা কোনটি?",options:["কেবল অফলাইনে কাজ করা যায়","ইন্টারনেটের মাধ্যমে চাহিদা অনুযায়ী স্টোরেজ, সার্ভার ও সফটওয়্যার সেবা ব্যবহার করা যায়","ডেটা ব্যাকআপের প্রয়োজন হয় না","স্থানীয় হার্ডডিস্ক ছাড়া কম্পিউটার চালানো যায় না"],correct:1},
+{question:"৭৯. 'অসমাপ্ত আত্মজীবনী' গ্রন্থটি প্রথম প্রকাশিত হয় কত সালে?",options:["২০১৫ সালে","২০১২ সালে","২০১৭ সালে","২০১০ সালে"],correct:1},
+{question:"৮০. 'গীতাঞ্জলি' কাব্যগ্রন্থের ইংরেজি অনুবাদের জন্য রবীন্দ্রনাথ ঠাকুর কত সালে সাহিত্যে নোবেল পান?",options:["১৯১৫ সালে","১৯১৩ সালে","১৯২১ সালে","১৯১১ সালে"],correct:1},
+{question:"৮১. 'বিদ্রোহী' কবিতাটি কাজী নজরুল ইসলামের কোন কাব্যগ্রন্থের অন্তর্ভুক্ত?",options:["বিষের বাঁশী","অগ্নি-বীণা","সর্বহারা","সাম্যবাদী"],correct:1},
+{question:"৮২. 'কবর' নাটকটি কার লেখা?",options:["নুরুল মোমেন","মুনীর চৌধুরী","জিয়া হায়দার","সেলিম আল দীন"],correct:1},
+{question:"৮৩. 'পথের পাঁচালী' উপন্যাসের রচয়িতা কে?",options:["তারাশঙ্কর বন্দ্যোপাধ্যায়","বিভূতিভূষণ বন্দ্যোপাধ্যায়","মানিক বন্দ্যোপাধ্যায়","শরৎচন্দ্র চট্টোপাধ্যায়"],correct:1},
+{question:"৮৪. 'হাজার বছর ধরে' উপন্যাসটি কার লেখা?",options:["হুমায়ূন আহমেদ","জহির রায়হান","শওকত ওসমান","সৈয়দ ওয়ালীউল্লাহ"],correct:1},
+{question:"৮৫. 'লালসালু' উপন্যাসের লেখক কে?",options:["আনিসুল হক","সৈয়দ ওয়ালীউল্লাহ","সেলিনা হোসেন","আখতারুজ্জামান ইলিয়াস"],correct:1},
+{question:"৮৬. 'দ্যা রিপাবলিক' (The Republic) গ্রন্থটি কার রচনা?",options:["সক্রেটিস","প্লেটো","ম্যাকিয়াভেলি","এরিস্টটল"],correct:1},
+{question:"৮৭. 'কারাগারের রোজনামচা' গ্রন্থটি কার লেখা?",options:["মওলানা আব্দুল হামিদ খান ভাসানী","বঙ্গবন্ধু শেখ মুজিবুর রহমান","তাজউদ্দীন আহমদ","হোসেন শহীদ সোহরাওয়ার্দী"],correct:1},
+{question:"৮৮. 'পদ্মা নদীর মাঝি' উপন্যাসের রচয়িতা কে?",options:["সমরেশ বসু","মানিক বন্দ্যোপাধ্যায়","অদ্বৈত মল্লবর্মণ","প্রমথ চৌধুরী"],correct:1},
+{question:"৮৯. 'তিতাস একটি নদীর নাম' উপন্যাসটি কার লেখা?",options:["শওকত আলী","অদ্বৈত মল্লবর্মণ","মাহমুদুল হক","মানিক বন্দ্যোপাধ্যায়"],correct:1},
+{question:"৯০. 'রক্তাক্ত প্রান্তর' নাটকটি কার রচনা?",options:["নুরুল মোমেন","মুনীর চৌধুরী","মুনীর চৌধুরী","সেলিম আল দীন"],correct:1},
+{question:"৯১. 'প্রিন্স' (The Prince) গ্রন্থটির লেখক কে?",options:["জন লক","নিকোলো ম্যাকিয়াভেলি","কার্ল মার্ক্স","টমাস হবস"],correct:1},
+{question:"৯২. 'অ্যানিম্যাল ফার্ম' (Animal Farm) উপন্যাসটি কার লেখা?",options:["আর্নেস্ট হেমিংওয়ে","জর্জ অরওয়েল","ফ্রান্ৎস কাফকা","আলডাস হাক্সলি"],correct:1},
+{question:"৯৩. 'মেঘদূত' কাব্যটি কার রচনা?",options:["বাণভট্ট","কালিদাস","ভবভূতি","শূদ্রক"],correct:1},
+{question:"৯৪. 'শেষের কবিতা' গ্রন্থটি রবীন্দ্রনাথ ঠাকুরের কোন ধরনের রচনা?",options:["নাটক","উপন্যাস","প্রবন্ধগ্রন্থ","কাব্যগ্রন্থ"],correct:1},
+{question:"৯৫. 'কমিউনিস্ট ম্যানিফেস্টো' (The Communist Manifesto) কারা যৌথভাবে প্রণয়ন করেন?",options:["অ্যাডাম স্মিথ ও ডেভিড রিকার্ডো","কার্ল মার্ক্স ও ফ্রেডরিখ এঙ্গেলস","রবার্ট ওয়েন ও চার্লস ফুরিয়ার","লেনিন ও ট্রটস্কি"],correct:1},
+{question:"৯৬. 'জীবনস্মৃতি' আত্মজীবনীমূলক গ্রন্থটি কার লেখা?",options:["শরৎচন্দ্র চট্টোপাধ্যায়","রবীন্দ্রনাথ ঠাকুর","প্রমথ চৌধুরী","কাজী নজরুল ইসলাম"],correct:1},
+{question:"৯৭. 'ওয়েলথ অব নেশনস' (The Wealth of Nations) গ্রন্থটির রচয়িতা কে?",options:["ডেভিড রিকার্ডো","অ্যাডাম স্মিথ","মিল্টন ফ্রিডম্যান","জন মেইনার্ড কেইনস"],correct:1},
+{question:"৯৮. \"Man is born free, and everywhere he is in chains.\" — উক্তিটি কার?",options:["জন লক","জঁ জ্যাক রুশো","টমাস হবস","ভলতেয়ার"],correct:1},
+{question:"৯৯. \"Give me a lever long enough and a fulcrum on which to place it, and I shall move the world.\" — উক্তিটি কার?",options:["গ্যালিলিও গ্যালিলি","আর্কিমিডিস","আলবার্ট আইনস্টাইন","আইজ্যাক নিউটন"],correct:1},
+{question:"১০০. \"Knowledge is power.\" — উক্তিটি কার?",options:["চার্লস ডারউইন","ফ্রান্সিস বেকন","বেনজামিন ফ্র্যাঙ্কলিন","জন মিল্টন"],correct:1},
+{question:"১০১. \"এবারের সংগ্রাম আমাদের মুক্তির সংগ্রাম, এবারের সংগ্রাম স্বাধীনতার সংগ্রাম।\" — কবে ও কে এই ঐতিহাসিক ভাষণ দেন?",options:["২৬ মার্চ ১৯৭১, বঙ্গবন্ধু শেখ মুজিবুর রহমান","৭ মার্চ ১৯৭১, বঙ্গবন্ধু শেখ মুজিবুর রহমান","১৭ এপ্রিল ১৯৭১, সৈয়দ নজরুল ইসলাম","৩ মার্চ ১৯৭১, তাজউদ্দীন আহমদ"],correct:1},
+{question:"১০২. \"I came, I saw, I conquered.\" — উক্তিটি কার সাথে সম্পর্কিত?",options:["নেপোলিয়ন বোনাপার্ট","জুলিয়াস সিজার","হানিবল","আলেকজান্ডার"],correct:1},
+{question:"১০৩. \"To be, or not to be: that is the question.\" — এটি কোন নাটকের সংলাপ?",options:["কিং লিয়ার","হ্যামলেট","ম্যাকবেথ","ওথেলো"],correct:1},
+{question:"১০৪. \"Swaraj is my birthright and I shall have it.\" — উক্তিটি কার?",options:["সুভাষচন্দ্র বসু","বাল গঙ্গাধর তিলক","গোপাল কৃষ্ণ গোখলে","মহাত্মা গান্ধী"],correct:1},
+{question:"১০৫. \"Man is by nature a political animal.\" — উক্তিটি কার?",options:["সক্রেটিস","এরিস্টটল","অগাস্টিন","প্লেটো"],correct:1},
+{question:"১০৬. \"The child is father of the man.\" — এই বিখ্যাত পঙ্‌ক্তিটি কার?",options:["জন কিটস","উইলিয়াম ওয়ার্ডসওয়ার্থ","লর্ড বায়রন","পি. বি. শেলি"],correct:1},
+{question:"১০৭. \"All that glitters is not gold.\" — প্রবাদবাক্যটির মূল অর্থ কী?",options:["সত্য সবসময় গোপন থাকে","চকচক করলেই সোনা হয় না; বাহ্যিক চাকচিক্যে বিভ্রান্ত হওয়া উচিত নয়","সোনা সহজে পাওয়া যায় না","সব ধাতুই মূল্যবান"],correct:1},
+{question:"১০৮. \"Liberty, Equality, Fraternity\" — এই তিনটি মূলমন্ত্র কোন ঐতিহাসিক ঘটনার সাথে ঘনিষ্ঠভাবে যুক্ত?",options:["রুশ বিপ্লব (১৯১৭)","ফরাসি বিপ্লব (১৭৮৯)","শিল্প বিপ্লব","মার্কিন স্বাধীনতা যুদ্ধ"],correct:1},
+{question:"১০৯. \"I think, therefore I am.\" — দার্শনিক উক্তিটি কার?",options:["ইমানুয়েল কান্ট","রেনে দেকার্ত","বারুখ স্পিনোজা","ডেভিড হিউম"],correct:1},
+{question:"১১০. \"A thing of beauty is a joy forever.\" — উক্তিটি কার?",options:["আলফ্রেড টেনিসন","জন কিটস","ডব্লিউ. বি. ইয়েটস","রবার্ট ব্রাউনিং"],correct:1},
+{question:"১১১. \"War is merely the continuation of policy by other means.\" — সামরিক ও কূটনৈতিক চিন্তার এই বিখ্যাত উক্তিটি কার?",options:["নেপোলিয়ন বোনাপার্ট","কার্ল ভন ক্লজেভিটজ","বিসমার্ক","সান জু"],correct:1},
+{question:"১১২. \"Give me blood, and I shall give you freedom.\" — এই আহ্বানটি কে জানিয়েছিলেন?",options:["জওহরলাল নেহরু","নেতাজি সুভাষচন্দ্র বসু","ভগত সিং","মহাত্মা গান্ধী"],correct:1},
+{question:"১১৩. \"Cowards die many times before their deaths; the valiant never taste of death but once.\" — সংলাপটি কোন নাটকের?",options:["মার্চেন্ট অব ভেনিস","জুলিয়াস সিজার","টেম্পেস্ট","ম্যাকবেথ"],correct:1},
+{question:"১১৪. \"Education is the manifestation of perfection already in man.\" — উক্তিটি কার?",options:["ঈশ্বরচন্দ্র বিদ্যাসাগর","স্বামী বিবেকানন্দ","রাজা রামমোহন রায়","রবীন্দ্রনাথ ঠাকুর"],correct:1},
+{question:"১১৫. \"Where there is a will, there is a way.\" — উক্তিটি কীসের গুরুত্ব তুলে ধরে?",options:["কেবল অর্থনৈতিক সামর্থ্যের","দৃঢ় ইচ্ছাশক্তি ও অধ্যবসায়ের মাধ্যমে প্রতিবন্ধকতা অতিক্রমের","আকস্মিক সাফল্যের","ভাগ্যের ওপর নির্ভরতার"],correct:1},
+{question:"116. বাংলাদেশের সংবিধান কবে গণপরিষদে গৃহীত হয়?",options:["১৬ ডিসেম্বর ১৯৭২","১০ এপ্রিল ১৯৭২","৪ নভেম্বর ১৯৭২","২৬ মার্চ ১৯৭২"],correct:2},
+{question:"117. বাংলাদেশের সংবিধানের মূলনীতি কয়টি?",options:["৫টি","৪টি","৩টি","৬টি"],correct:1},
+{question:"118. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে 'রাষ্ট্র ও জনজীবনের সর্বস্তরে নারী-পুরুষের সমান অধিকার' নিশ্চিত করা হয়েছে?",options:["অনুচ্ছেদ ২৯(১)","অনুচ্ছেদ ৩১","অনুচ্ছেদ ২৮(২)","অনুচ্ছেদ ২৭"],correct:2},
+{question:"119. বাংলাদেশের সংবিধানে মোট কয়টি ভাগ (Part) রয়েছে?",options:["১০টি","১২টি","৯টি","১১টি"],correct:3},
+{question:"120. বাংলাদেশের সংবিধানের অভিভাবক ও ব্যাখ্যাকারক কে?",options:["জাতীয় সংসদ","সুপ্রিম কোর্ট","রাষ্ট্রপতি","প্রধানমন্ত্রী"],correct:1},
+{question:"121. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে হাইকোর্ট বিভাগে রিট করার এখতিয়ারের বিধান রয়েছে?",options:["অনুচ্ছেদ ১০১","অনুচ্ছেদ ৪৪","অনুচ্ছেদ ১১৭","অনুচ্ছেদ ১০২"],correct:3},
+{question:"122. জাতীয় সংসদের অধিবেশন কে আহ্বান করেন?",options:["প্রধানমন্ত্রী","প্রধান নির্বাচন কমিশনার","রাষ্ট্রপতি","স্পিকার"],correct:2},
+{question:"123. বাংলাদেশের নাগরিকত্ব লাভ ও বিলোপ সংক্রান্ত বিষয় কোন আইনের সাথে বিশেষভাবে সম্পর্কিত?",options:["দেওয়ানি কার্যবিধি, ১৯০৮","সাক্ষ্য আইন, ১৮৭২","দণ্ডবিধি, ১৮৬০","নাগরিকত্ব আইন (Citizenship Act) ও সংবিধানের সংশ্লিষ্ট বিধান"],correct:3},
+{question:"124. সংবিধান সংশোধনের জন্য জাতীয় সংসদের মোট সদস্যের কমপক্ষে কত অংশের ভোট প্রয়োজন হয়?",options:["এক-তৃতীয়াংশ (১/৩)","দুই-তৃতীয়াংশ (২/৩)","সাধারণ সংখ্যাগরিষ্ঠতা","তিন-চতুর্থাংশ (৩/৪)"],correct:1},
+{question:"125. এটর্নি জেনারেল পদে নিয়োগ দেন কে?",options:["আইনমন্ত্রী","রাষ্ট্রপতি","প্রধান বিচারপতি","প্রধানমন্ত্রী"],correct:1},
+{question:"126. বাংলাদেশের প্রথম সংবিধান রচনা কমিটির প্রধান কে ছিলেন?",options:["তাজউদ্দীন আহমদ","সুরঞ্জিত সেনগুপ্ত","ড. কামাল হোসেন","সৈয়দ নজরুল ইসলাম"],correct:2},
+{question:"127. সংবিধানের কোন অনুচ্ছেদে 'আইনের দৃষ্টিতে সমতা' সম্পর্কে বলা হয়েছে?",options:["অনুচ্ছেদ ৩২","অনুচ্ছেদ ৩৯","অনুচ্ছেদ ২৬","অনুচ্ছেদ ২৭"],correct:3},
+{question:"128. বাংলাদেশের জাতীয় সংগীতের প্রথম কয়টি চরণ জাতীয় সংগীত হিসেবে গৃহীত হয়েছে?",options:["সম্পূর্ণ গানটি","প্রথম ১২ চরণ","প্রথম ১০ চরণ","প্রথম ৪ চরণ"],correct:2},
+{question:"129. বাংলাদেশের 'প্রজাতন্ত্র' (The Republic) সংবিধানের কত নম্বর অনুচ্ছেদে বর্ণিত?",options:["অনুচ্ছেদ ৩","অনুচ্ছেদ ১","অনুচ্ছেদ ৪","অনুচ্ছেদ ২"],correct:1},
+{question:"130. 'অর্থবিল' (Money Bill) কোথায় উত্থাপন করতে হয়?",options:["সুপ্রিম কোর্টে","অর্থ মন্ত্রণালয়ে","রাষ্ট্রপতির দপ্তরে","জাতীয় সংসদে"],correct:3},
+{question:"131. সংবিধানের কোন অনুচ্ছেদে 'বাক ও চিন্তার স্বাধীনতা এবং সংবাদপত্রের স্বাধীনতার' নিশ্চয়তা দেওয়া হয়েছে?",options:["অনুচ্ছেদ ৩৭","অনুচ্ছেদ ৩৯","অনুচ্ছেদ ৩৬","অনুচ্ছেদ ৩৮"],correct:1},
+{question:"132. বাংলাদেশের সংবিধানে 'মৌলিক অধিকার' (Fundamental Rights) কোন ভাগে সন্নিবেশিত হয়েছে?",options:["চতুর্থ ভাগে","দ্বিতীয় ভাগে","তৃতীয় ভাগে","পঞ্চম ভাগে"],correct:2},
+{question:"133. 'প্রজাতন্ত্রের নির্বাহী ক্ষমতা' সংবিধান অনুযায়ী কার নামে প্রয়োগ করা হয়?",options:["মন্ত্রিপরিষদ সচিবের নামে","প্রধানমন্ত্রীর নামে","স্পিকারের নামে","রাষ্ট্রপতির নামে"],correct:3},
+{question:"134. ১৯৯৭ সালের 'কিয়োটো প্রটোকল' (Kyoto Protocol) মূলত কোন বিষয়ের সাথে সম্পর্কিত?",options:["পারমাণবিক অস্ত্র বিস্তার রোধ","সামুদ্রিক সীমানা বিরোধ","গ্রিনহাউস গ্যাস নিঃসরণ হ্রাস","ডিজিটাল বাণিজ্য শুল্ক"],correct:2},
+{question:"135. 'ওয়েস্টফালিয়ার শান্তি চুক্তি' (Peace of Westphalia) কত সালে স্বাক্ষরিত হয়?",options:["১৬৩৮ সালে","১৬৮৮ সালে","১৬১৮ সালে","১৬৪৮ সালে"],correct:3},
+{question:"136. 'ক্যাম্প ডেভিড চুক্তি' (Camp David Accords) কোন দুটি দেশের মধ্যে সম্পাদিত হয়েছিল?",options:["সিরিয়া ও ইসরায়েল","মিসর ও ইসরায়েল","ইসরায়েল ও জর্ডান","ফিলিস্তিন ও ইসরায়েল"],correct:1},
+{question:"137. দ্বিতীয় বিশ্বযুদ্ধ আনুষ্ঠানিকভাবে কবে শুরু হয়?",options:["৭ ডিসেম্বর ১৯৪১","৩ সেপ্টেম্বর ১৯৩৯","১ আগস্ট ১৯৩৯","১ সেপ্টেম্বর ১৯৩৯"],correct:3},
+{question:"138. 'প্যারিস জলবায়ু চুক্তি' (Paris Agreement) কোন সালে গৃহীত হয়?",options:["২০১৪ সালে","২০১৮ সালে","২০১৫ সালে","২০১২ সালে"],correct:2},
+{question:"139. 'ভিয়েতনাম যুদ্ধ' মূলত কোন দশকে তীব্র রূপ ধারণ করেছিল?",options:["১৯৫০-এর দশকে","১৯৬০ থেকে ১৯৭০-এর দশকের প্রথমার্ধ পর্যন্ত","১৯৮০-এর দশকে","১৯৪০-এর দশকে"],correct:1},
+{question:"140. 'ন্যাটো' (NATO) গঠিত হয় কোন সালে?",options:["১৯৪৭ সালে","১৯৫৫ সালে","১৯৪৯ সালে","১৯৪৫ সালে"],correct:2},
+{question:"141. 'ওয়ারশ প্যাক্ট' (Warsaw Pact) কোন সামরিক জোটের বিপরীতে গঠিত হয়েছিল?",options:["SEATO","CENTO","ANZUS","NATO"],correct:3},
+{question:"142. 'ভার্সাই চুক্তি' (Treaty of Versailles) কোন যুদ্ধের পর স্বাক্ষরিত হয়েছিল?",options:["দ্বিতীয় বিশ্বযুদ্ধ","ক্রিমিয়ার যুদ্ধ","প্রথম বিশ্বযুদ্ধ","নেপোলিয়ন যুদ্ধ"],correct:2},
+{question:"143. 'মিনস্ক চুক্তি' (Minsk Agreements) মূলত কোন সংকটের সাথে সম্পর্কিত?",options:["কাশ্মীর সীমান্ত বিরোধ","পূর্ব ইউক্রেন ও ডনবাস সংঘাত","দক্ষিণ চীন সাগর বিরোধ","কোরিয়ান উপদ্বীপ সংকট"],correct:1},
+{question:"144. 'তাসখন্দ চুক্তি' (Tashkent Declaration) কোন দুটি দেশের মধ্যে স্বাক্ষরিত হয়েছিল?",options:["ভারত ও চীন","পাকিস্তান ও আফগানিস্তান","ভারত ও নেপাল","ভারত ও পাকিস্তান"],correct:3},
+{question:"145. 'সিমলা চুক্তি' (Simla Agreement) কোন সালে স্বাক্ষরিত হয়?",options:["১৯৭১ সালে","১৯৭৪ সালে","১৯৭২ সালে","১৯৬৫ সালে"],correct:2},
+{question:"146. 'অটোয়া চুক্তি' (Ottawa Treaty / Mine Ban Treaty) কোন অস্ত্রের ব্যবহার, উৎপাদন ও মজুত নিষিদ্ধ করার সাথে যুক্ত?",options:["ক্লাস্টার বোমা","অ্যান্টি-পার্সোনেল ল্যান্ডমাইন (স্থলমাইন)","রাসায়নিক অস্ত্র","আন্তঃমহাদেশীয় ক্ষেপণাস্ত্র"],correct:1},
+{question:"147. 'জেনেভা কনভেনশন' (Geneva Conventions) মূলত কোন বিষয়ের সাথে সম্পর্কিত?",options:["আন্তর্জাতিক বিমান চলাচল","কূটনৈতিক দায়মুক্তি","পেটেন্ট ও কপিরাইট","যুদ্ধকালীন মানবিক আচরণ, যুদ্ধবন্দী ও আহতদের সুরক্ষা"],correct:3},
+{question:"148. 'কিউবান ক্ষেপণাস্ত্র সংকট' (Cuban Missile Crisis) কোন সালে ঘটেছিল?",options:["১৯৬০ সালে","১৯৬৫ সালে","১৯৬২ সালে","১৯৫৮ সালে"],correct:2},
+{question:"149. 'কোরিয়ান যুদ্ধ' (Korean War) মূলত কোন সময়ে সংঘটিত হয়েছিল?",options:["১৯৫৬–১৯৫৯","১৯৪৫–১৯৪৮","১৯৬১–১৯৬৪","১৯৫০–১৯৫৩"],correct:3},
+{question:"150. 'লকারবি বোমা হামলা' (Lockerbie Bombing) বা সংশ্লিষ্ট আন্তর্জাতিক বিরোধ কোন বিষয়ের সাথে যুক্ত?",options:["সীমান্ত নদী বণ্টন","বেসামরিক বিমান চলাচলের নিরাপত্তা ও সন্ত্রাসবাদবিরোধী আন্তর্জাতিক আইনি প্রক্রিয়া","সামুদ্রিক জলদস্যুতা","পারমাণবিক বর্জ্য পরিবহন"],correct:1},
+{question:"151. 'ল্যান্ড অব দ্য রাইজিং সান' (Land of the Rising Sun) নামে পরিচিত কোন দেশ?",options:["থাইল্যান্ড","নরওয়ে","জাপান","দক্ষিণ কোরিয়া"],correct:2},
+{question:"152. নিচের কোন দেশটি ইউরোপ মহাদেশে অবস্থিত নয়?",options:["অস্ট্রিয়া","মরক্কো","পর্তুগাল","হাঙ্গেরি"],correct:1},
+{question:"153. 'ক্যানবেরা' কোন দেশের রাজধানী?",options:["কানাডা","নিউজিল্যান্ড","দক্ষিণ আফ্রিকা","অস্ট্রেলিয়া"],correct:3},
+{question:"154. বিশ্বের সবচেয়ে বড় স্থলবেষ্টিত দেশ (Largest Landlocked Country) কোনটি?",options:["সুইজারল্যান্ড","ইথিওপিয়া","কাজাখস্তান","মঙ্গোলিয়া"],correct:2},
+{question:"155. 'ইয়েন' (Yen) কোন দেশের মুদ্রার নাম?",options:["দক্ষিণ কোরিয়া","চীন","ভিয়েতনাম","জাপান"],correct:3},
+{question:"156. ঐতিহাসিক 'জেরুজালেম' শহরটি কোন অঞ্চলে অবস্থিত?",options:["ককেশাস অঞ্চল","মধ্যপ্রাচ্য (লেভান্ট অঞ্চল)","ইবেরীয় উপদ্বীপ","বলকান অঞ্চল"],correct:1},
+{question:"157. ভৌগোলিক ও ঐতিহাসিক অর্থে মূল 'স্ক্যান্ডিনেভিয়ান দেশ' (Scandinavian country) কোনগুলো?",options:["নরওয়ে, ফিনল্যান্ড ও আইসল্যান্ড","ডেনমার্ক, ফিনল্যান্ড ও এস্তোনিয়া","সুইডেন, নরওয়ে ও ডেনমার্ক","সুইডেন, নরওয়ে ও ফিনল্যান্ড"],correct:2},
+{question:"158. 'আন্দিজ পর্বতমালা' কোন মহাদেশে অবস্থিত?",options:["এশিয়া","আফ্রিকা","উত্তর আমেরিকা","দক্ষিণ আমেরিকা"],correct:3},
+{question:"159. 'সিলিকন ভ্যালি' (Silicon Valley) মূলত কোন দেশের প্রযুক্তি ও উদ্ভাবন কেন্দ্র হিসেবে পরিচিত?",options:["জাপান","মার্কিন যুক্তরাষ্ট্র","যুক্তরাজ্য","জার্মানি"],correct:1},
+{question:"160. 'বসফরাস প্রণালি' (Bosphorus Strait) কোন দুটি মহাদেশকে পৃথক করেছে?",options:["এশিয়া ও অস্ট্রেলিয়া","ইউরোপ ও আফ্রিকা","ইউরোপ ও এশিয়া","উত্তর ও দক্ষিণ আমেরিকা"],correct:2},
+{question:"161. 'আইবেরীয় উপদ্বীপ' (Iberian Peninsula)-এর প্রধান দুটি দেশ কোনটি?",options:["সুইজারল্যান্ড ও অস্ট্রিয়া","পোল্যান্ড ও চেকিয়া","ইতালি ও গ্রিস","স্পেন ও পর্তুগাল"],correct:3},
+{question:"162. বিশ্বের ক্ষুদ্রতম স্বাধীন রাষ্ট্র 'ভ্যাটিকান সিটি' কোন শহরের ভেতরে অবস্থিত?",options:["ফ্লোরেন্স","রোম","মিলান","ভেনিস"],correct:1},
+{question:"163. 'মেকং নদী' দক্ষিণ-পূর্ব এশিয়ার কোন দেশগুলোর মধ্য দিয়ে প্রবাহিত হয়েছে?",options:["জাপান, দক্ষিণ কোরিয়া ও তাইওয়ান","ভারত, নেপাল ও বাংলাদেশ","ইন্দোনেশিয়া, মালয়েশিয়া ও ফিলিপাইন","চীন, মিয়ানমার, লাওস, থাইল্যান্ড, কম্বোডিয়া ও ভিয়েতনাম"],correct:3},
+{question:"164. 'হর্ন অব আফ্রিকা' (Horn of Africa) অঞ্চলে সাধারণত কোন দেশগুলো অন্তর্ভুক্ত?",options:["নাইজেরিয়া, ঘানা ও সেনেগাল","ইথিওপিয়া, সোমালিয়া, ইরিত্রিয়া ও জিবুতি","মরক্কো, আলজেরিয়া ও তিউনিসিয়া","দক্ষিণ আফ্রিকা, নামিবিয়া ও বতসোয়ানা"],correct:1},
+{question:"165. 'সুইজারল্যান্ড'-এর আইনসভা বা সংসদ কী নামে পরিচিত?",options:["ফোকটিং","ডায়েট","রিক্সড্যাগ","ফেডারেল অ্যাসেম্বলি (Federal Assembly)"],correct:3},
+{question:"166. 'নিউ ডিল' (New Deal) নীতি কোন দেশের অর্থনৈতিক মহামন্দা মোকাবিলার সাথে যুক্ত?",options:["জার্মানি","কানাডা","মার্কিন যুক্তরাষ্ট্র","যুক্তরাজ্য"],correct:2},
+{question:"167. 'মালাক্কা প্রণালি' (Strait of Malacca) কোন দুটি জলরাশিকে সংযুক্ত করেছে?",options:["লোহিত সাগর ও আরব সাগর","ভারত মহাসাগর (আন্দামান সাগর) ও প্রশান্ত মহাসাগর (দক্ষিণ চীন সাগর)","পারস্য উপসাগর ও ওমান উপসাগর","ভূমধ্যসাগর ও আটলান্টিক মহাসাগর"],correct:1},
+{question:"168. 'ম্যাপল পাতা' (Maple Leaf) কোন দেশের জাতীয় প্রতীকে বিশেষভাবে পরিচিত?",options:["নিউজিল্যান্ড","সুইডেন","ফিনল্যান্ড","কানাডা"],correct:3},
+{question:"169. 'বাল্টিক রাষ্ট্রসমূহ' (Baltic States) বলতে মূলত কোন তিনটি দেশকে বোঝায়?",options:["পোল্যান্ড, চেকিয়া ও স্লোভাকিয়া","সার্বিয়া, ক্রোয়েশিয়া ও স্লোভেনিয়া","এস্তোনিয়া, লাটভিয়া ও লিথুয়ানিয়া","নরওয়ে, সুইডেন ও ডেনমার্ক"],correct:2},
+{question:"170. 'আটাকামা মরুভূমি' (Atacama Desert) মূলত কোন মহাদেশে অবস্থিত?",options:["এশিয়া","অস্ট্রেলিয়া","আফ্রিকা","দক্ষিণ আমেরিকা"],correct:3},
+{question:"171. জাতিসংঘ সাধারণ পরিষদের ৮১তম অধিবেশন কোথায় অনুষ্ঠিত হচ্ছে?",options:["জেনেভা, সুইজারল্যান্ড","টার্টল বে, ম্যানহাটন, নিউইয়র্ক, যুক্তরাষ্ট্র","লন্ডন, যুক্তরাজ্য","ভিয়েনা, অস্ট্রিয়া"],correct:1},
+{question:"172. ড. খলিলুর রহমান জাতিসংঘ সাধারণ পরিষদের ৮১তম অধিবেশনে কোন গ্রুপ থেকে সভাপতি নির্বাচিত হন?",options:["আফ্রিকান গ্রুপ","ওয়েস্টার্ন ইউরোপীয় গ্রুপ","এশিয়া-প্যাসিফিক গ্রুপ","লাতিন আমেরিকা ও ক্যারিবিয়ান গ্রুপ"],correct:2},
+{question:"173. জাতিসংঘ সাধারণ পরিষদে বাংলাদেশ এ পর্যন্ত কতবার সহ-সভাপতি নির্বাচিত হয়েছে?",options:["২ বার","৫ বার","৩ বার","৪ বার"],correct:3},
+{question:"174. জাতিসংঘ সাধারণ পরিষদে নির্বাচিত দ্বিতীয় বাংলাদেশি সভাপতি কে?",options:["ড. খলিলুর রহমান","রাবাব ফাতিমা","ইসমত জাহান","হুমায়ুন রশীদ চৌধুরী"],correct:0},
+{question:"175. প্রধানমন্ত্রী তারেক রহমান জাতিসংঘ সাধারণ পরিষদের ৮১তম অধিবেশনে কোন ভাষায় প্রথমবারের মতো ভাষণ দেন?",options:["ইংরেজি ভাষায়","ফরাসি ভাষায়","বাংলা ভাষায়","আরবি ভাষায়"],correct:2},
+{question:"176. প্রধানমন্ত্রী তারেক রহমানের ভাষণ অনুযায়ী, বাংলাদেশে আশ্রিত রোহিঙ্গা জনগোষ্ঠীর সংখ্যা কত?",options:["৮ লাখের কাছাকাছি","১২ লাখেরও বেশি","২ লাখের কম","৫ লাখের কম"],correct:1},
+{question:"177. প্রধানমন্ত্রী তারেক রহমানের ভাষণে কোন কার্ডগুলো সমন্বয় করে 'ইউনিভার্সাল কার্ড' চালুর কথা বলা হয়েছে?",options:["ব্যাংক, ক্রেডিট ও এটিএম কার্ড","পাসপোর্ট, ভিসা ও ড্রাইভিং কার্ড","স্টুডেন্ট, লাইব্রেরি ও বাস কার্ড","ফ্যামিলি, কৃষক, ক্রীড়া, প্রবাসী ও ই-হেলথ কার্ড"],correct:3},
+{question:"178. 'DDAP' এর পূর্ণরূপ কী?",options:["Durban Declaration and Programme of Action","Development Declaration and Peace Action","Democratic Development and Partnership","Digital Data and Policy Agreement"],correct:0},
+{question:"179. 'DRTD' এর পূর্ণরূপ কী?",options:["Declaration on Regional Trade and Democracy","Development and Rights Treaty Document","Declaration on the Right to Development","Diplomatic Relations and Trade Directive"],correct:2},
+{question:"180. ডারবান ঘোষণা ও কর্মপরিকল্পনা অনুযায়ী, দাসপ্রথা, দাস ব্যবসা ও গণহত্যাকে আনুষ্ঠানিকভাবে কী হিসেবে স্বীকৃতি দেওয়া হয়?",options:["সাংস্কৃতিক ঐতিহ্য","মানবতাবিরোধী অপরাধ","আঞ্চলিক নীতি","বাণিজ্যিক চুক্তি"],correct:1},
+{question:"181. 'উন্নয়নের অধিকার বিষয়ক ঘোষণা' অনুযায়ী উন্নয়নের প্রধান বিষয়বস্তু কী?",options:["পুঁজি","সামরিক শক্তি","ভূখণ্ড","মানুষ (Human Person)"],correct:3},
+{question:"182. জাতিসংঘে বাংলাদেশের নারী স্থায়ী প্রতিনিধিদের তালিকায় ২য় কে ছিলেন?",options:["রাবাব ফাতিমা","আইরিন খান","নাহিদা সোবহান","ইসমত জাহান"],correct:0},
+{question:"183. অ্যামনেস্টি ইন্টারন্যাশনালের প্রথম বাংলাদেশি, প্রথম নারী, প্রথম মুসলিম ও প্রথম এশীয় মহাসচিব ছিলেন কে?",options:["রাবাব ফাতিমা","নাহিদা সোবহান","আইরিন খান","ইসমত জাহান"],correct:2},
+{question:"184. জেনেভার জাতিসংঘ কার্যালয় ও অন্যান্য আন্তর্জাতিক সংস্থায় বাংলাদেশের স্থায়ী প্রতিনিধি রাষ্ট্রদূত এবং ILO-এর সহ-সভাপতি কে?",options:["ইসমত জাহান","নাহিদা সোবহান","রাবাব ফাতিমা","আইরিন খান"],correct:1},
+{question:"185. জাতিসংঘ সাধারণ পরিষদের ৮১তম অধিবেশনে মোট কতটি সদস্য দেশ অংশগ্রহণ করে?",options:["১৫৭টি","৪৫টি","১৯৫টি","১৯৩টি"],correct:3},
+{question:"186. জাতিসংঘ সাধারণ পরিষদের ৮১তম অধিবেশনের সাধারণ বিতর্ক কোন সময়কালের মধ্যে অনুষ্ঠিত হয়?",options:["২২ সেপ্টেম্বর – ২৮ সেপ্টেম্বর, ২০২৬","১ অক্টোবর – ১৫ অক্টোবর, ২০২৬","১০ নভেম্বর – ২০ নভেম্বর, ২০২৬","৮ সেপ্টেম্বর – ৭ সেপ্টেম্বর, ২০২৭"],correct:0},
+{question:"187. বর্ণবৈষম্য দূরীকরণ আন্তর্জাতিক দিবস কবে পালিত হয়?",options:["৮ সেপ্টেম্বর","১৬ নভেম্বর","২১ মার্চ","৪ ডিসেম্বর"],correct:2},
+{question:"188. বর্তমান সরকারের ৩১ দফা কর্মসূচির কত শতাংশ কার্যক্রমের সাথে এসডিজি'র 'Leave No One Behind' প্রতিপাদ্যের পরোক্ষ মিল রয়েছে?",options:["৫০ শতাংশ","২৭ শতাংশ","১০ শতাংশ","৭৩ শতাংশ"],correct:1},
+
+{question:"189. দেশের প্রথম বৈদ্যুতিক ট্রেন প্রকল্পটি কোন সংস্থার অর্থায়নে বাস্তবায়িত হচ্ছে?",options:["বিশ্বব্যাংক ও আইএমএফ","জাইকা ও ইউনেস্কো","সৌদি আরব ও চীন","বাংলাদেশ সরকার, এডিবি ও ইআইবি "],correct:3},
+{question:"190. দেশের প্রথম বৈদ্যুতিক ট্রেন প্রকল্পটি কোন সংস্থা বাস্তবায়ন করছে?",options:["বাংলাদেশ রেলওয়ে","বিআরটিসি","DMTCL","রাজউক"],correct:0},
+{question:"191. দেশের প্রথম বৈদ্যুতিক ট্রেন প্রকল্পের রক্ষণাবেক্ষণ কারখানা কোথায় নির্মিত হবে?",options:["নারায়ণগঞ্জে","কমলাপুরে","জয়দেবপুরে","গাজীপুরে"],correct:2},
+{question:"192. ঢাকা মেট্রোরেলের MRT Line-5 (উত্তর) রুট ও দৈর্ঘ্য যথাক্রমে কোনটি?",options:["গাবতলী - দাশেরকান্দি — ১৭.২০ কি.মি.","হেমায়েতপুর - ভাটারা — ২০ কি.মি.","উত্তরা - কমলাপুর — ২১.২৬ কি.মি.","কমলাপুর - নারায়ণগঞ্জ — ১৬ কি.মি."],correct:1},
+{question:"193. ঢাকা মেট্রোরেলের কোন লাইনটি সম্পূর্ণ উড়াল এবং এর দৈর্ঘ্য কত কি.মি.?",options:["MRT Line-1 — ৩১.২৪ কি.মি.","MRT Line-2 — ২৪ কি.মি.","MRT Line-5 (দক্ষিণ) — ১৭.২০ কি.মি.","MRT Line-6 — ২১.২৬ কি.মি."],correct:3},
+{question:"194. 'MRT' এর পূর্ণরূপ কী এবং এটি কোন মন্ত্রণালয়ের অধীন?",options:["Mass Rapid Transit — সড়ক পরিবহন ও সেতু মন্ত্রণালয়","Metro Rail Transport — রেলপথ মন্ত্রণালয়","Metropolitan Rail Transit — বাণিজ্য মন্ত্রণালয়","Modern Rapid Train — গৃহায়ন ও গণপূর্ত মন্ত্রণালয়"],correct:0},
+{question:"195. ঢাকা মেট্রোরেলের প্রথম নারী চালক কে?",options:["আইরিন খান","রাবাব ফাতিমা","মরিয়ম আফিজা","নাহিদা সোবহান"],correct:2},
+{question:"196. বিশ্বের প্রথম মেট্রোরেল কোনটি?",options:["টোকিও মেট্রো","লন্ডন আন্ডারগ্রাউন্ড","প্যারিস মেট্রো","নিউইয়র্ক সাবওয়ে"],correct:1},
+{question:"197. 'PTA' এর পূর্ণরূপ কী?",options:["Public Trade Arrangement","Partnership Trade Act","Pacific Tariff Agreement","Preferential Trade Agreement"],correct:3},
+{question:"198. 'EPA' এর পূর্ণরূপ কী?",options:["Economic Partnership Agreement","Export Promotion Association","Economic Planning Act","External Policy Agreement"],correct:0},
+{question:"199. বাংলাদেশের প্রথম পূর্ণাঙ্গ মুক্ত বাণিজ্য চুক্তি কোন দেশের সাথে স্বাক্ষরিত হয়?",options:["দক্ষিণ কোরিয়া","ভুটান","জাপান","মালয়েশিয়া"],correct:2},
+{question:"200. 'CEPA' এর পূর্ণরূপ কী?",options:["Central Export and Production Agreement","Comprehensive Economic Partnership Agreement","Common Energy and Power Agreement","Commercial Economic Policy Accord"],correct:1},
+{question:"201. বাংলাদেশ কোন দেশের সাথে 'CEPA' চুক্তি স্বাক্ষর করে?",options:["জাপান","ভুটান","নেপাল","দক্ষিণ কোরিয়া"],correct:3},
+{question:"202. স্বল্পোন্নত দেশ থেকে উন্নয়নশীল দেশে উত্তরণের নির্ধারণী ভিত্তিগুলোর মধ্যে মাথাপিছু জাতীয় আয় কত ধরা হয়েছে?",options:["১২৩০ ডলার","২০০০ ডলার","৮০০ ডলার","৫০০ ডলার"],correct:0},
+{question:"203. 'LDC' এর পূর্ণরূপ কী?",options:["Low Development Countries","Local Development Council","Least Developed Countries","Land Development Commission"],correct:2},
+{question:"204. কোন শর্ত পূরণ হলে কোনো দেশ LDC মুক্ত হতে পারে বলে PDF-এ উল্লেখ করা হয়েছে?",options:["শুধু জনসংখ্যা কমলে","মাথাপিছু আয় দ্বিগুণ হলে বা ৩টির মধ্যে ২টি শর্ত পূরণ করলে","শুধু মুদ্রা পরিবর্তন করলে","শুধু সীমান্ত বড় হলে"],correct:1},
+
+{question:"205. মুস্তাফা মনোয়ারের জন্মস্থান কোথায়?",options:["চট্টগ্রাম","রংপুর","বার্বাডোজ","মাগুরা"],correct:3},
+{question:"206. মুস্তাফা মনোয়ারের বিখ্যাত পাপেট চরিত্র 'পারুল' দেখে ইউনিসেফের র‍্যাচেল কার্নেগি কোন চরিত্রটি নির্মাণ করেন?",options:["মীনা","রাজু","মিশুক","কুটুম"],correct:0},
+{question:"207. কেন্দ্রীয় শহীদ মিনারের নকশায় লাল বৃত্ত যুক্ত করার প্রস্তাবক কে ছিলেন?",options:["সুকুমার বড়ুয়া","এ কে খন্দকার","মুস্তাফা মনোয়ার","মার্ক টালি"],correct:2},
+{question:"208. মুস্তাফা মনোয়ারের সৃষ্ট উল্লেখযোগ্য পাপেট চরিত্র ও বিখ্যাত পাপেট শো কোনটি?",options:["মিশুক, অদম্য, কুটুম — নতুন কুঁড়ি","পারুল, বাঘা, মিনি — মনের কথা","মীনা, রাজু, মিঠু — শিল্প সারথি","জয়, বিজয়, আশা — ১৯৭১: ভেতরে বাইরে"],correct:1},
+{question:"209. মুক্তিযুদ্ধের বন্ধু মার্ক টালি বিবিসি'র কোন বিষয়ক সংবাদদাতা হিসেবে মুক্তিযুদ্ধে বাংলাদেশের পক্ষে সংবাদ প্রচার করেন?",options:["ইউরোপ বিষয়ক সংবাদদাতা","মধ্যপ্রাচ্য বিষয়ক সংবাদদাতা","আফ্রিকা বিষয়ক সংবাদদাতা","দক্ষিণ এশিয়াবিষয়ক সংবাদদাতা"],correct:3},
+{question:"210. ছড়াসম্রাট সুকুমার বড়ুয়ার জন্মস্থান কোথায়?",options:["চট্টগ্রাম","মাগুরা","ঢাকা","রংপুর"],correct:0},
+{question:"211. মুক্তিবাহিনীর উপপ্রধান এ কে খন্দকারের জন্মস্থান কোথায় এবং মুক্তিযুদ্ধের সময় ভারতের কোথায় প্রথম বাংলাদেশ বিমানবাহিনী (কিলো ফ্লাইট) প্রতিষ্ঠা করেন?",options:["চট্টগ্রাম — কলকাতায়","মাগুরা — আগরতলায়","রংপুর — ভারতের নাগাল্যান্ডের ডিমাপুরে","ঢাকা — শিলংয়ে"],correct:2},
+{question:"212. এ কে খন্দকার রচিত মুক্তিযুদ্ধের ইতিহাসভিত্তিক গ্রন্থের নাম কী?",options:["মূলধারা ৭১","১৯৭১: ভেতরে বাইরে","অরক্ষিত স্বাধীনতাই পরাধীনতা","দ্য ক্রিয়েটিভ ইকোনমি"],correct:1},
+{question:"213. প্রথম শ্রেণির ক্রিকেটে এক ওভারে ৬টি ছক্কা হাঁকানো প্রথম ক্রিকেটার কে ছিলেন?",options:["তাওহীদ হৃদয়","রাকিবুল হাসান","তামিম ইকবাল","স্যার গ্যারি সোবার্স"],correct:3},
+{question:"214. স্বাধীনতা পুরস্কার বাংলাদেশের কততম সর্বোচ্চ বেসামরিক পুরস্কার এবং এর অর্থমূল্য কত?",options:["সর্বোচ্চ বেসামরিক পুরস্কার — ৫ লাখ টাকা","দ্বিতীয় সর্বোচ্চ বেসামরিক পুরস্কার — ৪ লাখ টাকা","তৃতীয় সর্বোচ্চ বেসামরিক পুরস্কার — ৩ লাখ টাকা","চতুর্থ সর্বোচ্চ পুরস্কার — ১ লাখ টাকা"],correct:0},
+{question:"215. স্বাধীনতা পুরস্কার ২০২৬-এ 'সংস্কৃতি' বিষয়ে বিজয়ী কে?",options:["জোবেরা রহমান লিনু","ড. আশরাফ সিদ্দিকী","বশির আহমেদ ","কাজী ফজলুর রহমান"],correct:2},
+{question:"216. মেজর মোহাম্মদ আবদুল জলিল মুক্তিযুদ্ধে কত নম্বর সেক্টর কমান্ডার ছিলেন এবং তাঁর বিখ্যাত গ্রন্থ কী?",options:["১নং সেক্টর — মূলধারা ৭১","৯নং সেক্টর — অরক্ষিত স্বাধীনতাই পরাধীনতা","৬নং সেক্টর — ১৯৭১: ভেতরে বাইরে","৮নং সেক্টর — শিল্প সারথি"],correct:1},
+{question:"217. গণস্বাস্থ্য কেন্দ্র প্রতিষ্ঠা করেন কে এবং পিকেএসএফ কোন সালে প্রতিষ্ঠিত হয়?",options:["হারম্যান মেইনার — ১৯৪৯ সালে","মুস্তাফা মনোয়ার — ১৯৭৬ সালে","এ কে খন্দকার — ১৯৭১ সালে","জাফরুল্লাহ্ চৌধুরী — ১৯৯০ সালে"],correct:3},
+{question:"218. এসওএস চিলড্রেন্স ভিলেজের প্রতিষ্ঠাতা কে এবং সদর দপ্তর কোথায়?",options:["হারম্যান মেইনার — ভিয়েনা, অস্ট্রিয়া","জাফরুল্লাহ্ চৌধুরী — ঢাকা, বাংলাদেশ","মার্ক টালি — লন্ডন, যুক্তরাজ্য","গুন্টার পাওলি — ব্রাসেলস, বেলজিয়াম"],correct:0},
+{question:"219. একুশে পদক বাংলাদেশের কততম সর্বোচ্চ বেসামরিক পুরস্কার এবং এর অর্থমূল্য কত?",options:["সর্বোচ্চ বেসামরিক পুরস্কার — ৫ লাখ টাকা","তৃতীয় সর্বোচ্চ পুরস্কার — ৩ লাখ টাকা","দ্বিতীয় সর্বোচ্চ বেসামরিক পুরস্কার — ৪ লাখ টাকা","প্রথম পুরস্কার — ১০ লাখ টাকা"],correct:2},
+{question:"220. একুশে পদক ২০২৬-এ 'অভিনয়' ও 'স্থাপত্য' বিষয়ে বিজয়ী যথাক্রমে কারা?",options:["শফিক রেহমান — অর্থি আহমেদ","ফরিদা আক্তার ববিতা — মেরিনা তাবাসসুম","তেজস হালদার জস — ইসলাম উদ্দিন পালাকার","ড. মাহবুবুল আলম মজুমদার — প্রফেসর ড. মো: আব্দুস সাত্তার"],correct:1},
+{question:"221. 'মূলধারা ৭১' গ্রন্থের রচয়িতা কে?",options:["এ কে খন্দকার","মেজর মোহাম্মদ আবদুল জলিল","ড. আশরাফ সিদ্দিকী","মঈদুল হাসান"],correct:3},
+{question:"222. 'নতুন কুঁড়ি স্পোর্টস ২০২৬-২৭' কর্মসূচি কোন মন্ত্রণালয়ের অধীন এবং কয়টি ধাপে অনুষ্ঠিত হবে?",options:["যুব ও ক্রীড়া মন্ত্রণালয়ের অধীন ক্রীড়া পরিদপ্তর — ৪টি ধাপে","শিক্ষা মন্ত্রণালয় — ২টি ধাপে","সংস্কৃতি মন্ত্রণালয় — ৩টি ধাপে","সমাজকল্যাণ মন্ত্রণালয় — ৫টি ধাপে"],correct:0},
+
+{question:"223. ২০২৬ সালে 'বিশ্ব স্থাপত্য রাজধানী' কোন শহর?",options:["রাবাত, মরক্কো","বাকু, আজারবাইজান","বার্সেলোনা, স্পেন","কায়রো, মিশর"],correct:2},
+{question:"224. ২০২৭ সালে 'বিশ্ব বইয়ের রাজধানী' ও 'বিশ্ব ক্রীড়া রাজধানী' যথাক্রমে কোন শহর?",options:["রাবাত, মরক্কো — বাকু, আজারবাইজান","মেডেলিন, কলম্বিয়া — বুয়েন্সআয়ার্স, আর্জেন্টিনা","কাজান, রাশিয়া — লাহোর, পাকিস্তান","কায়রো, মিশর — বাগদাদ, ইরাক"],correct:1},
+{question:"225.  বাংলাদেশের প্রথম প্রধানমন্ত্রী কে ছিলেন?",options:["শেখ মুজিবুর রহমান","মুহাম্মদ মনসুর আলী","বেগম খালেদা জিয়া","তাজউদ্দীন আহমদ"],correct:3},
+{question:"226.  বাংলাদেশের ৮ম প্রধানমন্ত্রী কে ছিলেন?",options:["কাজী জাফর আহমেদ","মওদুদ আহমদ","মিজানুর রহমান চৌধুরী","শাহ আজিজুর রহমান"],correct:0},
+{question:"227. হুতি বিদ্রোহী গোষ্ঠীর মতাদর্শ কী এবং এর প্রতিষ্ঠাতা ও বর্তমান প্রধান যথাক্রমে কারা?",options:["সুন্নি — আব্দুল্লাহ ওজালান ও হাজী আব্দুল করিম হাসান","সেক্যুলার — থিওডর হার্জেল ও ডোনাল্ড ট্রাম্প","শিয়া (জাইদি) — হুসেইন আল-হুতি ও আব্দুল-মালিক আল-হুতি","বৌদ্ধ — রাতকো ম্লাদিচ ও সাদ্দাম হোসেন"],correct:2},
+{question:"228. লোহিত সাগরে ইয়েমেনের কোন বন্দরশহরগুলোর নাম PDF-এ উল্লেখ করা হয়েছে?",options:["রাফাহ ও এরেজ","মোখা ও হোদেইদাহ","নারসারসুয়াক ও মেস্টারসভিগ","পাতানি ও কান্দিল"],correct:1},
+{question:"229. 'বাব আল-মান্দেব' প্রণালি কোন দেশকে এশিয়ার ইয়েমেন থেকে বিভক্ত করেছে?",options:["সৌদি আরব ও কাতারকে","মিশর ও ইসরায়েলকে","তুরস্ক ও সিরিয়াকে","আফ্রিকার দেশ ইরিত্রিয়া ও জিবুতিকে"],correct:3},
+{question:"230. সৌদি আরবের পূর্বে ও পশ্চিমে কী অবস্থিত এবং সৌদির দীর্ঘমেয়াদি উন্নয়ন পরিকল্পনার নাম কী?",options:["পূর্বে পারস্য উপসাগর ও পশ্চিমে লোহিত সাগর — Saudi Vision 2030","পূর্বে লোহিত সাগর ও পশ্চিমে পারস্য উপসাগর — Vision 2040","পূর্বে আরব সাগর ও পশ্চিমে এডেন উপসাগর — Green Deal","পূর্বে ভূমধ্যসাগর ও পশ্চিমে নীলনদ — Pax Silica"],correct:0},
+{question:"231. ২০২৬ সালে নোবেল পুরস্কারজয়ী ১০ জন ব্যক্তিত্বের মধ্যে নারী ও পুরুষের সংখ্যা কত?",options:["৫ জন পুরুষ ও ৫ জন নারী","৬ জন পুরুষ ও ৪ জন নারী","৮ জন পুরুষ ও ২ জন নারী","৯ জন পুরুষ ও ১ জন নারী"],correct:2},
+{question:"232. রুয়ান্ডা গণহত্যার বিচারের জন্য গঠিত আন্তর্জাতিক অপরাধ ট্রাইব্যুনালের (ICTR) বিচারক ও সভাপতি কে ছিলেন?",options:["অ্যান কারসন","নাভি পিল্লাই","ফ্রান্সিস হালজেন","রবার্ট ই. হল"],correct:1},
+{question:"233. ২০২৬ সালে সাহিত্যে নোবেলজয়ী অ্যান কারসন প্রাচীন গ্রিসের গীতিকবি স্যাফোর খণ্ডিত কবিতার কোন অনুবাদটি করেন?",options:["প্লেইন ওয়াটার","রেড ডক","রং নরমা","ইফ নট, উইন্টার"],correct:3},
+{question:"234. 'বিকল্প নোবেল' ও 'পরিবেশের নোবেল' যথাক্রমে কোন পুরস্কারকে বলা হয়?",options:["রাইট লাইভলিহুড অ্যাওয়ার্ড — গোল্ডম্যান এনভায়রনমেন্টাল প্রাইজ","মোস্তফা প্রাইজ — ট্যাং প্রাইজ","ফিল্ডস মেডেল — অ্যাবেল প্রাইজ","লাস্কার পুরস্কার — র‍্যামন ম্যাগসেসে অ্যাওয়ার্ড"],correct:0},
+{question:"235. একাধিকবার নোবেলজয়ী দুই সংস্থা কোনটি?",options:["UNICEF ও UNESCO","WHO ও ILO","ICRC ও UNHCR","IMF ও World Bank"],correct:2},
+{question:"236. ইরাকে মার্কিন আগ্রাসনের কোন অভিযানের সময় সাদ্দাম হোসেনের পতন ঘটে এবং কোন অভিযানের ফলে IS দমনের বিষয়টি উল্লেখ করা হয়েছে?",options:["Operation Decisive Storm — Operation Restoring Hope","Operation Iraqi Freedom — Operation Inherent Resolve","Operation Al-Aqsa Flood — Operation Iron Swords","EUNAVFOR Aspides — Global Sumud Flotilla"],correct:1},
+{question:"237. 'PKK' এর পূর্ণরূপ কী এবং এর সদর দপ্তর কোথায় অবস্থিত?",options:["Barisan Revolusi Nasional Melayu Patani — পাতানি, থাইল্যান্ড","Board of Peace — ওয়াশিংটন ডিসি","Global Sumud Flotilla — বার্সেলোনা, স্পেন","Partiya Karkeren Kurdistance / Kurdistan Worker's Party — কান্দিল পর্বতমালা, ইরাক"],correct:3},
+{question:"238. 'কুর্দিস্তান' বলতে কোন চারটি দেশে কুর্দি অধ্যুষিত অঞ্চলকে বোঝায়?",options:["তুরস্ক, সিরিয়া, ইরাক ও ইরান","সৌদি আরব, মিশর, জর্ডান ও লেবানন","থাইল্যান্ড, মালয়েশিয়া, ইন্দোনেশিয়া ও ফিলিপাইন","ভারত, পাকিস্তান, নেপাল ও ভুটান"],correct:0},
+{question:"239. থাইল্যান্ডের স্বাধীনতাকামী গোষ্ঠী BRN-এর প্রতিষ্ঠাতা কে?",options:["আব্দুল্লাহ ওজালান","হুসেইন আল-হুতি","হাজী আব্দুল করিম হাসান","থিওডর হার্জেল"],correct:2},
+{question:"240. থাইল্যান্ডের কোন অঞ্চলে আলাদা স্বাধীন মুসলিম দেশ গড়ার লক্ষ্য নিয়ে BRN সক্রিয়?",options:["কান্দিল পর্বতমালা","পাতানি, দক্ষিণ থাইল্যান্ড","সানা'আ, ইয়েমেন","সিনাই উপত্যকা"],correct:1},
+
+{question:"241. হামাসের সামরিক শাখা 'আল-কাসসাম বিগ্রেড' ৭ অক্টোবর, ২০২৩-এর অপারেশনের কী নাম দেয়?",options:["অপারেশন আয়রন সোর্ডস","অপারেশন ইনহেরেন্ট রিজলভ","অপারেশন ডিসাইসিভ স্টর্ম","অপারেশন আল-আকসা স্ট্রম"],correct:3},
+{question:"242. গাজা শান্তি শীর্ষ সম্মেলনের অন্যনাম কী এবং কোথায় অনুষ্ঠিত হয়?",options:["শারম আল-শেখ শীর্ষ সম্মেলন — শারম আল-শেখ, সিনাই উপত্যকা, মিশর","নিউইয়র্ক সম্মেলন — নিউইয়র্ক, যুক্তরাষ্ট্র","বার্সেলোনা সম্মেলন — বার্সেলোনা, স্পেন","লন্ডন সম্মেলন — লন্ডন, যুক্তরাজ্য"],correct:0},
+{question:"243. 'Board of Peace' (BOP)-এর সদস্য দেশ কতটি এবং এর প্রধান লক্ষ্য ও উদ্দেশ্য কী?",options:["১৯৩টি — বাণিজ্য চুক্তি সম্প্রসারণ","৭টি — উপকূলীয় অঞ্চল সংরক্ষণ","২৭টি — আন্তর্জাতিক শান্তি ও নিরাপত্তা রক্ষা এবং গাজা পুনর্গঠন","৩৭টি — সিলিকন সরবরাহ সুরক্ষা"],correct:2},
+{question:"244. আরবি শব্দ 'সুমুদ' অর্থ কী এবং 'গ্লোবাল সুমুদ ফ্লোটিলা'র তিনটি লক্ষ্য কী?",options:["সমুদ্র বা ঢেউ — বাণিজ্যিক জাহাজ দখল, বন্দর বন্ধ ও অস্ত্র পাঠানো","দাতা বা অটলতা — গাজায় ইসরায়েলি অবরোধ ভাঙা, মানবিক সাহায্য পৌঁছে দেওয়া ও মানবিক করিডোর স্থাপন","শান্তি বা সন্ধি — সীমান্ত চুক্তি, নির্বাচন ও পর্যটন বৃদ্ধি","আলো বা আশা — শিক্ষা বিস্তার, স্বাস্থ্যসেবা ও কৃষি উন্নয়ন"],correct:1},
+{question:"245. 'গ্লোবাল সুমুদ ফ্লোটিলা'র প্রথম মিশনে অংশ নেওয়া বাংলাদেশি আলোকচিত্রশিল্পী ও সাংবাদিককে ইসরায়েলের কোন কারাগারে আটক করে রাখা হয়?",options:["মার্ক টালি — রাকেফেত কারাগারে","মারওয়ান বারঘুতি — দ্য হেগ কারাগারে","রাতকো ম্লাদিচ — কেতজিয়েত কারাগারে","শহিদুল আলম — কেতজিয়েত কারাগারে"],correct:3},
+{question:"246. গ্রেটা থুনবার্গ কোন দেশের জলবায়ু অধিকারকর্মী এবং তাঁর বিখ্যাত গ্রন্থের নাম কী?",options:["সুইডিশ — No One Is Too Small to Make a Difference","মার্কিন — The Creative Economy","ব্রিটিশ — ১৯৭১: ভেতরে বাইরে","কানাডীয় — ইরোস দ্য বিটারসুইট"],correct:0},
+{question:"247. 'Fridays for Future' আন্দোলনের অন্যান্য নাম কী?",options:["গ্রিন ডিল ও প্যাক্ট ফর দ্য ফিউচার","সুমুদ নুসান্তারা ও মাগরেব ফ্লোটিলা","ইয়ুথ ফর ক্লাইমেট, ক্লাইমেট স্ট্রাইক ও School Strike for Climate","ইয়ুথ ফর পিস ও গ্লোবাল ফ্রন্ট"],correct:2},
+{question:"248. 'ফিলিস্তিনের নেলসন ম্যান্ডেলা' ও 'ফিলিস্তিনের জাতীয় কবি' যথাক্রমে কারা?",options:["থিওডর হার্জেল — আবদেল ফাত্তাহ আল-সিসি","মারওয়ান বারঘুতি — মাহমুদ দারবিশ","শহিদুল আলম — জহির রায়হান","গ্রেটা থুনবার্গ — নাভি পিল্লাই"],correct:1},
+{question:"249. গাজা ও মিশরের সীমান্তে অবস্থিত নিরাপদ অঞ্চল বা বাফার জোন এবং উত্তর ও দক্ষিণ গাজাকে বিভক্তকারী করিডোর যথাক্রমে কী?",options:["মোরাগ অ্যাক্সিস — জাঙ্গেজুর করিডোর","রাফাহ ক্রসিং — এরেজ ক্রসিং","ইয়েলো লাইন — কারেম আবু সালেম ক্রসিং","ফিলাডেলফি করিডোর — নেতজারিম করিডোর"],correct:3},
+{question:"250. গ্রিনল্যান্ড কোন দেশের স্বায়ত্তশাসিত অঞ্চল, এর রাজধানীর নাম কী এবং বর্তমানে গ্রিনল্যান্ডে যুক্তরাষ্ট্রের একমাত্র সামরিক ঘাঁটির নাম কী?",options:["ডেনমার্ক — নুক — পিটুফিক ঘাঁটি","যুক্তরাষ্ট্র — নিউইয়র্ক — নারসারসুয়াক ঘাঁটি","কানাডা — টরন্টো — মেস্টারসভিগ ঘাঁটি","নরওয়ে — অসলো — ডলবি ঘাঁটি"],correct:0},
+{question:"251. গ্রিনল্যান্ডে যুক্তরাষ্ট্রের যে দুটি নতুন সামরিক ঘাঁটি নির্মিত হওয়ার কথা বলা হয়েছে, সেগুলোর নাম কী?",options:["পিটুফিক ও নুক","রাফাহ ও এরেজ","নারসারসুয়াক ও মেস্টারসভিগ","মোখা ও ধুবাব"],correct:2},
+{question:"252. 'আব্রাহাম চুক্তি' স্বাক্ষরকারী দেশগুলোর মধ্যে সর্বশেষ কোন দেশটির নাম PDF-এ উল্লেখ করা হয়েছে?",options:["মিশর","কাজাখস্তান","সৌদি আরব","তুরস্ক"],correct:1},
+{question:"253. ৯৮তম একাডেমি অ্যাওয়ার্ডস ২০২৬-এ সেরা অভিনেত্রী কে এবং সেরা আন্তর্জাতিক চলচ্চিত্র কোন দেশের?",options:["মাইকেল বি জর্ডান (সিনার্স) — Woman Unknown (ডেনমার্ক)","লিসা গাজী — Fjord (ফিয়র্ড)","মেজবাউর রহমান সুমন — সাঁতাও","জেসি বাকলি (হ্যামনেট) — সেন্টিমেন্টাল ভ্যালু (নরওয়ে)"],correct:3},
+{question:"254. ৯৮তম অস্কারে সেরা আন্তর্জাতিক ফিচার ফিল্ম বিভাগে বাংলাদেশ থেকে মনোনীত চলচ্চিত্র 'বাড়ির নাম শাহানা' এবং ৯৯তম অস্কারে মনোনীত 'রইদ' এর পরিচালক যথাক্রমে কারা?",options:["লিসা গাজী — মেজবাউর রহমান সুমন","রুবাইয়াত হোসেন — খন্দকার সুমন","পল টমাস অ্যান্ডারসন — তারেক মাসুদ","আফরান নিশো — আইনুন নাহার পুতুল"],correct:0},
+{question:"255. ৪৮তম জাতীয় চলচ্চিত্র পুরস্কারে 'সাঁতাও' চলচ্চিত্রের জন্য সেরা পরিচালক ও সেরা অভিনেত্রী যথাক্রমে কারা নির্বাচিত হন?",options:["মেজবাউর রহমান সুমন — লিসা গাজী","রুবাইয়াত হোসেন — জেসি বাকলি","খন্দকার সুমন — আইনুন নাহার পুতুল","আফরান নিশো — মেরিনা তাবাসসুম"],correct:2},
+{question:"256. 'ChatGPT' এর পূর্ণরূপ কী এবং এটি কোন প্রযুক্তির মাধ্যমে কাজ করে?",options:["Computer Generated Text Protocol — কোয়ান্টাম কম্পিউটিং","Chat Generative Pre-trained Transformer — লার্জ ল্যাঙ্গুয়েজ মডেল টুলস","Chat Global Transfer Program — ব্লকচেইন নেটওয়ার্ক","Creative Generative Text Tool — বায়োমেট্রিক সিস্টেম"],correct:1},
+{question:"257. বিশ্বের প্রথম দেশ হিসেবে ChatGPT নিষিদ্ধ করে কোন দেশ?",options:["যুক্তরাষ্ট্র","চীন","জাপান","ইতালি"],correct:3},
+{question:"258. সার্চ ইঞ্জিন গুগলের সাথে প্রতিদ্বন্দ্বিতা করতে OpenAI-এর সার্চ ইঞ্জিন এবং ব্রাউজার গুগল ক্রোমের সাথে প্রতিদ্বন্দ্বিতা করতে AI ব্রাউজারের নাম যথাক্রমে কী?",options:["SearchGPT — ChatGPT Atlas","ChatGPT for Teens — GPT-6 Astra","Muse Glimmer — Kagoj AI","Wordtune — Grok"],correct:0},
+{question:"259. কৃত্রিম বুদ্ধিমত্তার কোন স্তরকে 'Narrow AI' বলা হয় এবং কোন সর্বোচ্চ কাল্পনিক স্তরকে বিজ্ঞানের ভাষায় 'Singularity' বলা হয়?",options:["দ্বিতীয় স্তর (AGI) — প্রথম স্তর (AI)","তৃতীয় স্তর (ASI) — দ্বিতীয় স্তর (AGI)","প্রথম স্তর (AI) — তৃতীয় স্তর (ASI)","সবগুলো স্তরকেই"],correct:2},
+{question:"260. 'কৃত্রিম বুদ্ধিমত্তার জনক', 'কৃত্রিম বুদ্ধিমত্তার গডফাদার' ও 'কৃত্রিম বুদ্ধিমত্তার গডমাদার' যথাক্রমে কারা?",options:["অ্যালান টুরিং — বেন গয়ের্টজেল — স্যাম অল্টম্যান","জন ম্যাককার্থি — জিওফ্রে হিন্টন — ফেই-ফেই লি","ইয়ান লেকান — ইয়োশুয়া বেনজিও — ল্যারি পেজ","বিল গেটস — মার্ক জাকারবার্গ — ইলন মাস্ক"],correct:1},
+{question:"261. কৃত্রিম বুদ্ধিমত্তা ব্যবহার করে তৈরি বিশ্বের প্রথম পরীক্ষামূলক ভ্যাকসিনের নাম কী এবং দেশে প্রথমবার কোন মহাসড়কে AI-নির্ভর জরিমানা ব্যবস্থা চালু হয়?",options:["GPT-6 Astra — ঢাকা-মাওয়া মহাসড়ক","Muse Glimmer — ঢাকা-সিলেট মহাসড়ক","Madbot Toumai — ঢাকা-ময়মনসিংহ মহাসড়ক","PEVAC-PS — ঢাকা-চট্টগ্রাম মহাসড়ক"],correct:3},
+{question:"262. বিশ্বে কৃত্রিম বুদ্ধিমত্তায় প্রথম হিসেবে 'সফটওয়্যার প্রকৌশলী' ও 'মন্ত্রী' হিসেবে যথাক্রমে কার নাম উল্লেখ করা হয়েছে?",options:["ডেভিন (যুক্তরাষ্ট্র) — ডিয়েলা (আলবেনিয়া)","টং টং (চীন) — উনা (চীন)","অপরাজিতা — মার্ভেলা","এজেন্ট হাসপাতাল — কাগজ এআই"],correct:0},
+{question:"263. যুক্তরাষ্ট্রের নেতৃত্বে গঠিত '6G Coalition / 6G Alliance' কার উদ্যোগে গঠিত হয় এবং সদস্য দেশ কতটি?",options:["চীনের IMT-2030 — ৩৭টি দেশ","ইউরোপীয় ইউনিয়নের Hexa-X — ২৭টি দেশ","যুক্তরাষ্ট্রের NTIA — ২৬টি দেশ","ATIS-এর Next G Alliance — ২৯টি দেশ"],correct:2},
+{question:"264. ২০তম এশিয়ান গেমসে সর্বোচ্চ পদকজয়ী দেশ কোনটি এবং কতটি পদক জিতেছে?",options:["অস্ট্রেলিয়া — ১৭১টি","চীন — ৩৪১টি","জাপান — ১৫টি","বাংলাদেশ — ১টি"],correct:1},
+{question:"265. বাংলাদেশের হয়ে দেশের বাইরে অধিনায়ক হিসেবে সর্বোচ্চ ৩টি টেস্ট জেতেন কে?",options:["তাসকিন আহমেদ","তানজিদ হাসান তামিম","হাসান মাহমুদ","নাজমুল হোসেন শান্ত"],correct:3},
+{question:"266. ৮ম উইমেন্স জুনিয়র এএইচএফ কাপ কোথায় অনুষ্ঠিত হয়, চ্যাম্পিয়ন কে এবং সেরা উদীয়মান খেলোয়াড় কে?",options:["ওমান — বাংলাদেশ — আইরিন রিয়া","জাপান — কাজাখস্তান — জিন্নাত আক্তার","দক্ষিণ আফ্রিকা — ভারত — তাওহীদ হৃদয়","নামিবিয়া — জিম্বাবুয়ে — রাকিবুল হাসান"],correct:0},
+{question:"267. তুরস্কের আকাশ থেকে আকাশে যুদ্ধে সক্ষম বিশ্বের প্রথম ও একমাত্র মনুষ্যবিহীন আকাশযান এবং প্রথম আন্তঃমহাদেশীয় ব্যালিস্টিক ক্ষেপণাস্ত্রের নাম যথাক্রমে কী?",options:["গাজাপ — Typhoon Block-4","আয়রন বিম — SPYDER","বায়রাক্তার কিজিলেলমা — ইলদিরিমহান","BARAK MX — David's Sling"],correct:2},
+{question:"268. ইসরায়েলের চালু করা বিশ্বের প্রথম লেজার সুরক্ষা ব্যবস্থা এবং গ্রিস-ইসরায়েল স্বাক্ষরিত বহুস্তরীয় আকাশ প্রতিরক্ষা চুক্তির নাম যথাক্রমে কী?",options:["SPYDER — BARAK MX","আয়রন বিম — অ্যাকিলিস শিল্ড","David's Sling — Hexagon of Alliances","J-10C/CE — Protocol Agreement"],correct:1},
+{question:"269. দেশের প্রথম দু'টি মুক্ত বাণিজ্য অঞ্চল কোথায় নির্মিত হচ্ছে এবং দেশের প্রথম কনটেইনার টার্মিনাল কোথায় নির্মিত হচ্ছে?",options:["রাজশাহী ও খুলনা — মোংলা বন্দর","সিলেট ও ময়মনসিংহ — পায়রা বন্দর","পাবনা ও বগুড়া — তেঁতুলিয়া","কক্সবাজারের মাতারবাড়ী ও চট্টগ্রাম বন্দর এলাকা — লালদিয়ার চর, পতেঙ্গা, চট্টগ্রাম"],correct:3},
+{question:"270. 'The Creative Economy' গ্রন্থের লেখক কে এবং খাদ্যে স্বয়ংসম্পূর্ণ একমাত্র দেশ হিসেবে PDF-এ কোন দেশের নাম উল্লেখ করা হয়েছে?",options:["জন হকিন্স — গায়ানা","স্যাম অল্টম্যান — এল সালভাদর","গ্রেটা থুনবার্গ — কুয়েত","গুন্টার পাওলি — জার্মানি"],correct:0}
+{question:"২৭১. ১৯৫৪ সালের নির্বাচনে মুসলিমদের জন্য সংরক্ষিত আসনে যুক্তফ্রন্ট কতটি আসন লাভ করে?",options:["২১০টি","২২৩টি","২০৫টি","২২৮টি"],correct:1},
+{question:"২৭২. মোহাম্মদ আলী জিন্নাহ ঢাকার কোন স্থানে ঘোষণা করেন যে 'উর্দু এবং উর্দুই হবে পাকিস্তানের একমাত্র রাষ্ট্রভাষা'?",options:["পল্টন ময়দান","ওসমানি উদ্যান","কার্জন হল","ঢাকা বিশ্ববিদ্যালয় খেলার মাঠ"],correct:2},
+{question:"২৭৩. প্রথম শহীদ মিনারের উদ্বোধন করেন কে?",options:["শহীদ বরকতের মা","আবুল কালাম শামসুদ্দীন","শহীদ শফিউরের পিতা","ধীরেন্দ্রনাথ দত্ত"],correct:2},
+{question:"২৭৪. 'একুশে পদক' প্রবর্তন করা হয় কত সালে?",options:["১৯৭২ সালে","১৯৭৫ সালে","১৯৭৭ সালে","১৯৭৬ সালে"],correct:3},
+{question:"২৭৫. ১৯৪৮ সালের ১১ই মার্চ কেন স্মরণীয়?",options:["জিন্নাহর ঢাকা আগমনের জন্য","প্রথম রাষ্ট্রভাষা দিবস পালনের জন্য","শহীদ মিনার নির্মাণের জন্য","লিয়াকত আলীর বক্তৃতার জন্য"],correct:1},
+{question:"২৭৬. আইয়ুব খানের প্রবর্তিত শাসন ব্যবস্থার নাম কী ছিল?",options:["সমাজতন্ত্র","মৌলিক গণতন্ত্র","সংসদীয় গণতন্ত্র","একনায়কতন্ত্র"],correct:1},
+{question:"২৭৭. মুনীর চৌধুরী 'কবর' নাটকটি কোথায় বসে লিখেছিলেন?",options:["ঢাকা বিশ্ববিদ্যালয়ে","বাংলা একাডেমিতে","রাজবন্দি অবস্থায় জেলখানায়","শান্তিনিকেতনে"],correct:2},
+{question:"২৭৮. উনসত্তরের গণঅভ্যুত্থানে কে ক্ষমতাচ্যুত হন?",options:["ইস্কান্দার মির্জা","ইয়াহিয়া খান","লিয়াকত আলী খান","আইয়ুব খান"],correct:3},
+{question:"২৭৯. মুজিবনগর সরকার গঠিত হয় কবে?",options:["৭ মার্চ, ১৯৭১","১০ এপ্রিল, ১৯৭১","১৭ এপ্রিল, ১৯৭১","২৫ মার্চ, ১৯৭১"],correct:1},
+{question:"২৮০. স্বাধীন বাংলা বেতার কেন্দ্র থেকে 'চরমপত্র' পাঠ করতেন কে?",options:["হাসান হাফিজুর রহমান","আপেল মাহমুদ","এম আর আখতার মুকুল","আব্দুল জব্বার"],correct:2},
+{question:"২৮১. 'আমার ভাইয়ের রক্তে রাঙানো একুশে ফেব্রুয়ারি' গানটির প্রথম সুরকার কে?",options:["আলতাফ মাহমুদ","আব্দুল লতিফ","মাহমুদুন্নবী","শেখ লুৎফর রহমান"],correct:1},
+{question:"২৮২. পাকিস্তান সেনাবাহিনী আত্মসমর্পণ দলিলে স্বাক্ষর করে কোথায়?",options:["ঢাকা সেনানিবাসে","বঙ্গভবনে","ঢাকা এয়ারপোর্টে","সোহরাওয়ার্দী উদ্যানে"],correct:3},
+{question:"২৮৩. বীরশ্রেষ্ঠ হামিদুর রহমানের পদবি কী ছিল?",options:["ল্যান্স নায়েক","ক্যাপ্টেন","সিপাহী","স্কোয়াড্রন লিডার"],correct:2},
+{question:"২৮৪. কনসার্ট ফর বাংলাদেশের প্রধান উদ্যোক্তা কে ছিলেন?",options:["সাইমন ড্রিং","বব ডিলান","জোয়ান বায়েজ","জর্জ হ্যারিসন"],correct:3},
+{question:"২৮৫. বর্তমানে ২৫ ফেব্রুয়ারি দিনটিকে কী দিবস হিসেবে পালন করা হয়?",options:["জাতীয় শোক দিবস","জাতীয় শহীদ সেনা দিবস","জাতীয় বিপ্লব দিবস","বিজিবি দিবস"],correct:1},
+{question:"২৮৬. বীরশ্রেষ্ঠ মোস্তফা কামাল কোন সেক্টরে যুদ্ধ করেন?",options:["১ নম্বর","৩ নম্বর","২ নম্বর","৪ নম্বর"],correct:2},
+{question:"২৮৭. কোন দেশের সংবাদপত্রে প্রথম বাংলাদেশের গণহত্যার খবর প্রকাশিত হয়?",options:["জার্মানি","ফ্রান্স","যুক্তরাষ্ট্র","যুক্তরাজ্য"],correct:3},
+{question:"২৮৮. 'জ্যোছনা ও জননীর গল্প' উপন্যাসের রচয়িতা কে?",options:["শওকত ওসমান","হুমায়ূন আহমেদ","শওকত আলী","আনিসুল হক"],correct:1},
+{question:"২৮৯. মুক্তিযুদ্ধভিত্তিক উপন্যাস 'হাঙর নদী গ্রেনেড' এর রচয়িতা কে?",options:["রাবেয়া খাতুন","রিজিয়া রহমান","সেলিনা হোসেন","নীলিমা ইব্রাহিম"],correct:2},
+{question:"২৯০. মুক্তিযুদ্ধের সময় 'স্বাধীন বাংলা বেতার কেন্দ্র' থেকে প্রচারিত সবচেয়ে জনপ্রিয় অনুষ্ঠান কোনটি?",options:["জল্লাদের দরবার","দর্পণ","জাগরণী","চরমপত্র"],correct:3},
+{question:"২৯১. 'মোরা একটি ফুলকে বাঁচাবো বলে যুদ্ধ করি' গানটির গীতিকার কে?",options:["গাজী মাজহারুল আনোয়ার","আপেল মাহমুদ","গোবিন্দ হালদার","নজরুল ইসলাম বাবু"],correct:2},
+{question:"২৯২. বাংলাদেশের পতাকার প্রথম নকশাকার কে?",options:["কামরুল হাসান","শিবনারায়ণ দাশ","জয়নুল আবেদীন","হামিদুর রহমান"],correct:1},
+{question:"২৯৩. কোটা সংস্কার আন্দোলনের নেতৃত্বদানকারী প্ল্যাটফর্মের নাম কী?",options:["ছাত্র অধিকার পরিষদ","সর্বদলীয় ছাত্র সংসদ","বৈষম্যবিরোধী ছাত্র আন্দোলন","ছাত্র সংগ্রাম পরিষদ"],correct:2},
+{question:"২৯৪. সরকারি গেজেট অনুযায়ী জুলাই গণ-অভ্যুত্থানে শহীদের সংখ্যা কত?",options:["৬০০ জন","৭৫০ জন","১০০০ জন","৮৩৬ জন"],correct:3},
+{question:"২৯৫. ২০২৪ সালের কোটা সংস্কার আন্দোলন মূলত কত তারিখে শুরু হয়েছিল?",options:["১ জুন","৫ জুন","১ জুলাই","১৫ জুলাই"],correct:1},
+{question:"২৯৬. কতটি রাজনৈতিক দল 'জুলাই জাতীয় সনদ'-এ স্বাক্ষর করে?",options:["২০টি","৩০টি","২৬টি","৩২টি"],correct:2},
+{question:"২৯৭. জুলাই ঘোষণাপত্রের মূল লক্ষ্য কী?",options:["নির্বাচন দেওয়া","শিক্ষা সংস্কার","বাজেট পেশ","অভ্যুত্থানকে রাষ্ট্রীয় স্বীকৃতি দেওয়া"],correct:3},
+{question:"২৯৮. 'জুলাই গণ-অভ্যুত্থান দিবস' বা জাতীয় দিবস হিসেবে কবে পালিত হবে?",options:["১৬ ডিসেম্বর","৫ আগস্ট","২৬ মার্চ","২১ ফেব্রুয়ারি"],correct:1},
+{question:"২৯৯. জুলাই গণ-অভ্যুত্থানের প্রথম শহীদ কে?",options:["মুগ্ধ","ফারহান","আবু সাঈদ","আনাস"],correct:2},
+{question:"৩০০. 'সার্ক' গঠনের উদ্যোক্তা কে ছিলেন?",options:["শেখ মুজিবুর রহমান","হুসেইন মুহাম্মদ এরশাদ","বেগম খালেদা জিয়া","জিয়াউর রহমান"],correct:3},
+];
+
+    let userName = "";
+    let currentIndex = 0;
+    let userSelections = new Array(questionsDatabase.length).fill(null);
+    let flaggedQuestions = new Array(questionsDatabase.length).fill(false);
+    let timeLeft = 100 * 60;
+    let timerInterval = null;
+    let isExamFinished = false;
+
+    const optionLetters = ["ক", "খ", "গ", "ঘ"];
+
+    document.getElementById('user-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startQuiz();
+      }
+    });
+
+    function startQuiz() {
+      const inputVal = document.getElementById('user-name').value.trim();
+      if (!inputVal) {
+        alert("Please write your name !");
+        return;
+      }
+      userName = inputVal;
+      document.getElementById('display-name').innerText = userName;
+      document.getElementById('user-info-view').style.display = 'none';
+      document.getElementById('quiz-view').style.display = 'grid';
+
+      buildOMRGrid();
+      loadQuestion(0);
+      startTimer();
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finalizeExam(true);
+          return;
+        }
+        timeLeft--;
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        document.getElementById('timer-display').innerText = display;
+
+        if (timeLeft <= 300) {
+          document.getElementById('timer-box').classList.add('warning');
+        }
+      }, 1000);
+    }
+
+    function buildOMRGrid() {
+      const grid = document.getElementById('omr-grid');
+      grid.innerHTML = '';
+      questionsDatabase.forEach((_, idx) => {
+        const node = document.createElement('button');
+        node.className = 'omr-node';
+        node.id = `omr-${idx}`;
+        node.innerText = idx + 1;
+        node.onclick = () => loadQuestion(idx);
+        grid.appendChild(node);
+      });
+    }
+
+    function updateOMRState() {
+      let answeredCount = 0;
+      questionsDatabase.forEach((q, idx) => {
+        const node = document.getElementById(`omr-${idx}`);
+        if (!node) return;
+        node.className = 'omr-node';
+        if (idx === currentIndex) node.classList.add('current');
+        if (userSelections[idx] !== null) {
+          answeredCount++;
+          if (userSelections[idx] === q.correct) {
+            node.classList.add('omr-correct');
+          } else {
+            node.classList.add('omr-wrong');
+          }
+        }
+        if (flaggedQuestions[idx]) node.classList.add('flagged');
+      });
+      document.getElementById('answered-counter').innerText = `${answeredCount}/${questionsDatabase.length}`;
+    }
+
+    function updateSubjectTabs() {
+      const gkTab = document.getElementById('tab-gk');
+      if (gkTab) gkTab.classList.add('active');
+    }
+
+    function jumpToSection(startIdx) {
+      loadQuestion(startIdx);
+    }
+
+    function loadQuestion(index) {
+      currentIndex = index;
+      const qData = questionsDatabase[currentIndex];
+
+      document.getElementById('progress-text').innerText = `Question ${currentIndex + 1} / ${questionsDatabase.length}`;
+      document.getElementById('question-title').innerText = qData.question;
+
+      document.getElementById('prev-btn').disabled = (currentIndex === 0);
+      document.getElementById('next-btn').disabled = (currentIndex === questionsDatabase.length - 1);
+
+      const flagBtn = document.getElementById('flag-btn');
+      if (flaggedQuestions[currentIndex]) {
+        flagBtn.classList.add('flagged');
+        flagBtn.innerHTML = `<i class="fa-solid fa-bookmark"></i> Marked`;
+      } else {
+        flagBtn.classList.remove('flagged');
+        flagBtn.innerHTML = `<i class="fa-regular fa-bookmark"></i> mark it`;
+      }
+
+      const optionsGrid = document.getElementById('options-grid');
+      optionsGrid.innerHTML = '';
+
+      const selectedOpt = userSelections[currentIndex];
+      const isAnswered = selectedOpt !== null;
+
+      qData.options.forEach((opt, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-card';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          btn.disabled = true;
+          if (optIdx === qData.correct) {
+            btn.classList.add('correct-ans');
+            statusIcon = '<i class="fa-solid fa-circle-check" style="font-size: 18px; color: var(--success);"></i>';
+          } else if (optIdx === selectedOpt) {
+            btn.classList.add('wrong-ans');
+            statusIcon = '<i class="fa-solid fa-circle-xmark" style="font-size: 18px; color: var(--danger);"></i>';
+          } else {
+            btn.classList.add('dimmed-opt');
+          }
+        }
+
+        btn.innerHTML = `
+          <div class="opt-card-left">
+            <span class="opt-letter">${optionLetters[optIdx]}</span>
+            <span>${opt}</span>
+          </div>
+          ${statusIcon}
+        `;
+        btn.onclick = () => selectOption(optIdx);
+        optionsGrid.appendChild(btn);
+      });
+
+      updateSubjectTabs(currentIndex);
+      updateOMRState();
+    }
+
+    function selectOption(optIdx) {
+      if (userSelections[currentIndex] !== null) return;
+      userSelections[currentIndex] = optIdx;
+      loadQuestion(currentIndex);
+    }
+
+    function toggleFlag() {
+      flaggedQuestions[currentIndex] = !flaggedQuestions[currentIndex];
+      loadQuestion(currentIndex);
+    }
+
+    function navigateQuestion(dir) {
+      const next = currentIndex + dir;
+      if (next >= 0 && next < questionsDatabase.length) {
+        loadQuestion(next);
+      }
+    }
+
+    function openSubmitModal() {
+      const answered = userSelections.filter(v => v !== null).length;
+      const remaining = questionsDatabase.length - answered;
+      document.getElementById('modal-summary-text').innerHTML = 
+        `<strong style="color:#67e8f9">${answered}টি</strong> প্রশ্নের উত্তর দিয়েছ এবং <strong style="color:#fbbf24">${remaining}টি</strong> প্রশ্ন বাকি রেখেছ।`;
+      document.getElementById('submit-modal').classList.add('open');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.remove('open');
+    }
+
+    function finalizeExam() {
+      if (isExamFinished) return;
+      isExamFinished = true;
+      clearInterval(timerInterval);
+      closeSubmitModal();
+
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('result-view').style.display = 'block';
+
+      let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
+      let wrongQuestionsList = [];
+
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      questionsDatabase.forEach((q, idx) => {
+        const selected = userSelections[idx];
+        const isAnswered = selected !== null;
+        const isCorrect = isAnswered && selected === q.correct;
+        const isWrong = isAnswered && selected !== q.correct;
+
+        let status = 'skipped';
+        if (isCorrect) {
+          correct++;
+          status = 'correct';
+        } else if (isWrong) {
+          wrong++;
+          status = 'wrong';
+          wrongQuestionsList.push({
+            questionNo: idx + 1,
+            questionText: q.question,
+            givenAnswer: q.options[selected],
+            correctAnswer: q.options[q.correct]
+          });
+        } else {
+          skipped++;
+        }
+
+        const item = document.createElement('div');
+        item.className = `rev-card ${status}`;
+        item.dataset.status = status;
+
+        const userText = isAnswered ? q.options[selected] : '(স্কিপড)';
+        const rightText = q.correct >= 0 && q.options[q.correct] ? q.options[q.correct] : 'উত্তর যাচাই প্রয়োজন';
+        const colorCode = isCorrect ? 'var(--success)' : (isWrong ? 'var(--danger)' : 'var(--warning)');
+
+        item.innerHTML = `
+          <div class="rev-q">${idx + 1}. ${q.question}</div>
+          <div class="rev-meta">
+            <span>your answer: <strong style="color: ${colorCode}">${userText}</strong></span>
+            ${!isCorrect ? `<span>Right answer: <strong style="color: var(--success)">${rightText}</strong></span>` : ''}
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+
+      let totalScore = (correct * 1.0) - (wrong * 0.25);
+      if (totalScore < 0) totalScore = 0;
+
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : 0;
+
+      document.getElementById('result-student-title').innerText = `${userName}-এর ফলাফল`;
+      document.getElementById('final-score').innerText = totalScore.toFixed(2);
+      document.getElementById('correct-count').innerText = correct;
+      document.getElementById('wrong-count').innerText = wrong;
+      document.getElementById('skipped-count').innerText = skipped;
+      document.getElementById('accuracy-rate').innerText = `${accuracy}%`;
+
+      const circle = document.getElementById('score-ring-circle');
+      const circumference = 534;
+      const offset = circumference - (totalScore / 300) * circumference;
+      setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+      }, 150);
+
+      const badge = document.getElementById('performance-badge');
+      if (totalScore >= 60) {
+        badge.innerHTML = `<i class="fa-solid fa-crown"></i> অসাধারণ প্রস্তুতি! (Top Tier)`;
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } else if (totalScore >= 40) {
+        badge.innerHTML = `<i class="fa-solid fa-medal"></i> ভালো ফলাফল (Good Job)`;
+      } else {
+        badge.innerHTML = `<i class="fa-solid fa-fire"></i> আরও অনুশীলন প্রয়োজন`;
+      }
+
+      db.collection("quiz_results 45").add({
+        studentName: userName,
+        totalScore: totalScore.toFixed(2),
+        correctAnswers: correct,
+        wrongAnswers: wrong,
+        skippedQuestions: skipped,
+        accuracyPercentage: accuracy,
+        wrongQuestionsBreakdown: wrongQuestionsList,
+        submittedAt: new Date().toISOString()
+      })
+      .then(() => console.log("Result saved to Firestore successfully!"))
+      .catch((err) => console.error("Firestore Save Error: ", err));
+    }
+
+    function filterReview(type, btnEl) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      document.querySelectorAll('.rev-card').forEach(card => {
+        if (type === 'all' || card.dataset.status === type) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
